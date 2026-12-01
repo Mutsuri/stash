@@ -82,8 +82,8 @@ async function submit() {
         </button>
         <p v-if="preview" class="mt-1 text-center text-[13px] text-muted-foreground">{{ moving ? 'รูปขยับใช้กลางรูป เลือกส่วนไม่ได้' : 'ลากเพื่อเลื่อน เลื่อนล้อเมาส์หรือบีบนิ้วเพื่อซูม' }}</p>
         <div class="mt-2 flex gap-1">
-          <Button type="button" variant="ghost" class="rounded-full text-link" @click="picker?.click()">{{ preview ? 'เลือกรูปอื่น' : 'เลือกรูป' }}</Button>
-          <Button v-if="preview || (state.avatar && file !== null)" type="button" variant="ghost" class="rounded-full text-destructive" @click="preview ? cancelNew() : clear()">{{ preview ? 'ยกเลิกรูปใหม่' : 'เอารูปออก' }}</Button>
+          <Button type="button" variant="ghost" class="rounded-xl text-link" @click="picker?.click()">{{ preview ? 'เลือกรูปอื่น' : 'เลือกรูป' }}</Button>
+          <Button v-if="preview || (state.avatar && file !== null)" type="button" variant="ghost" class="rounded-xl text-destructive" @click="preview ? cancelNew() : clear()">{{ preview ? 'ยกเลิกรูปใหม่' : 'เอารูปออก' }}</Button>
         </div>
         <label class="mt-3 block w-full overflow-hidden rounded-[14px] bg-secondary">
           <span class="block px-4 pt-2.5 text-[13px] leading-5 text-muted-foreground">ชื่อในแชท</span>

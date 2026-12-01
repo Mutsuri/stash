@@ -176,7 +176,7 @@ const field = 'w-full min-w-0 bg-transparent px-4 pb-2.5 text-[17px] leading-6 o
             </li>
           </ul>
         </div>
-        <div class="shrink-0 border-t border-border/70 p-3 text-center"><Button variant="ghost" class="rounded-full text-[16px] text-link" @click="manual"><Plus />เพิ่มเอง{{ query.trim() ? ` "${query.trim().slice(0, 30)}"` : '' }}</Button></div>
+        <div class="shrink-0 border-t border-border/70 p-3 text-center"><Button variant="ghost" class="rounded-xl text-[16px] text-link" @click="manual"><Plus />เพิ่มเอง{{ query.trim() ? ` "${query.trim().slice(0, 30)}"` : '' }}</Button></div>
       </template>
 
       <form v-else class="flex min-h-0 flex-1 flex-col" @submit.prevent="submit">
@@ -187,8 +187,8 @@ const field = 'w-full min-w-0 bg-transparent px-4 pb-2.5 text-[17px] leading-6 o
               <CoverImg v-else :name="shownName" :url="draft.coverUrl" :image="draft.cover" />
             </button>
             <div class="mt-1 flex flex-wrap justify-center">
-              <Button type="button" variant="ghost" size="sm" class="rounded-full text-link" @click="picker?.click()">เปลี่ยนปก</Button>
-              <Button v-if="preview || draft.cover" type="button" variant="ghost" size="sm" class="rounded-full text-link" @click="clearCover">{{ draft.coverUrl ? 'ใช้ปกเดิม' : 'เอาปกออก' }}</Button>
+              <Button type="button" variant="ghost" size="sm" class="rounded-xl text-link" @click="picker?.click()">เปลี่ยนปก</Button>
+              <Button v-if="preview || draft.cover" type="button" variant="ghost" size="sm" class="rounded-xl text-link" @click="clearCover">{{ draft.coverUrl ? 'ใช้ปกเดิม' : 'เอาปกออก' }}</Button>
             </div>
             <p v-if="draft.info" class="text-center text-xs text-muted-foreground">{{ draft.info }}</p>
           </div>
@@ -199,7 +199,7 @@ const field = 'w-full min-w-0 bg-transparent px-4 pb-2.5 text-[17px] leading-6 o
               <label class="block"><span :class="label">ชื่อญี่ปุ่น</span><input v-model="draft.jp" :class="field" placeholder="โรมาจิหรือตัวญี่ปุ่น" autocomplete="off"></label>
               <div class="flex items-center">
                 <label class="block min-w-0 flex-1"><span :class="label">{{ shelf === 'books' ? 'ลิงก์ไปอ่าน' : 'ลิงก์ไปดู' }}</span><input v-model="draft.link" :class="field" placeholder="ไม่ใส่ก็ได้" autocomplete="off" inputmode="url"></label>
-                <Button v-if="link" as-child variant="ghost" size="icon-lg" class="mr-2 rounded-full text-link"><a :href="link" target="_blank" rel="noopener noreferrer" aria-label="เปิดลิงก์"><ExternalLink class="size-5" /></a></Button>
+                <Button v-if="link" as-child variant="ghost" size="icon-lg" class="mr-2 rounded-xl text-muted-foreground"><a :href="link" target="_blank" rel="noopener noreferrer" aria-label="เปิดลิงก์"><ExternalLink class="size-5" /></a></Button>
               </div>
               <label class="block"><span :class="label">โน๊ต</span><textarea v-model="draft.note" rows="2" class="field-sizing-content min-h-14 resize-none" :class="field" placeholder="ไม่ใส่ก็ได้" /></label>
             </div>
@@ -222,9 +222,9 @@ const field = 'w-full min-w-0 bg-transparent px-4 pb-2.5 text-[17px] leading-6 o
           </div>
         </div>
         <div class="flex shrink-0 items-center gap-2 border-t border-border/70 p-3">
-          <Button v-if="title" type="button" variant="ghost" class="rounded-full text-destructive" @click="del">เอาออกจากชั้น</Button>
-          <Button v-else type="button" variant="ghost" class="rounded-full text-link" @click="step = 'search'">กลับไปค้น</Button>
-          <Button type="submit" class="ml-auto h-10 rounded-full px-6 text-[16px]" :disabled="!shownName || busy"><LoaderCircle v-if="busy" class="animate-spin" />{{ title ? 'บันทึก' : 'เก็บเข้าชั้น' }}</Button>
+          <Button v-if="title" type="button" variant="ghost" class="rounded-xl text-destructive" @click="del">เอาออกจากชั้น</Button>
+          <Button v-else type="button" variant="ghost" class="rounded-xl text-link" @click="step = 'search'">กลับไปค้น</Button>
+          <Button type="submit" class="ml-auto h-10 rounded-xl px-6 text-[16px]" :disabled="!shownName || busy"><LoaderCircle v-if="busy" class="animate-spin" />{{ title ? 'บันทึก' : 'เก็บเข้าชั้น' }}</Button>
         </div>
       </form>
       <input ref="picker" type="file" accept="image/*" class="hidden" @change="onPick">

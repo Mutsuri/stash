@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowUp, Plus, X } from '@lucide/vue'
+import { ArrowUp, ImagePlus, X } from '@lucide/vue'
 import { formatBytes, isMoving, type StashImage } from '@/composables/useStash'
 import { MAX_ORIGINAL, storeImage, type Draft } from '@/composables/useImages'
 
@@ -73,11 +73,11 @@ defineExpose({ addFiles })
 </script>
 
 <template>
-  <form class="shrink-0 rounded-[24px] bg-card p-1.5" @submit.prevent="send">
-    <div class="flex items-end gap-2">
-      <button type="button" class="mb-0.5 ml-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-secondary text-foreground/80 outline-none focus-visible:ring-2 focus-visible:ring-ring active:opacity-60" aria-label="เลือกรูป" @click="picker?.click()"><Plus class="size-5.5" /></button>
+  <form class="panel shrink-0 p-1.5 transition-colors focus-within:border-muted-foreground/60" @submit.prevent="send">
+    <div class="mx-auto flex max-w-4xl items-end gap-1">
+      <button type="button" class="grid size-11 shrink-0 place-items-center rounded-2xl text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:opacity-60" aria-label="เลือกรูป" @click="picker?.click()"><ImagePlus class="size-5.5" /></button>
 
-      <div class="min-w-0 flex-1 ">
+      <div class="min-w-0 flex-1">
         <div v-if="drafts.length" class="border-b p-2.5">
           <div class="flex gap-2 overflow-x-auto pb-2.5">
             <div v-for="(d, i) in drafts" :key="d.src" class="relative shrink-0">
@@ -88,15 +88,15 @@ defineExpose({ addFiles })
           <p class="text-[13px] text-muted-foreground">{{ drafts.length }} รูป · {{ formatBytes(totalBytes) }}</p>
         </div>
 
-        <div class="flex items-end p-1">
+        <div class="flex items-end">
           <textarea
             ref="area" v-model="text" rows="1"
-            class="field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-3 py-1.5 text-[16px] leading-6 outline-none placeholder:text-muted-foreground"
+            class="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2 py-2.5 text-[16px] leading-6 outline-none placeholder:text-muted-foreground"
             placeholder="พิมพ์ วางลิงก์ หรือวางรูป"
             aria-label="ข้อความที่จะฝาก"
             @keydown="onKey" @paste="onPaste"
           />
-          <button type="submit" class="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring active:opacity-60 disabled:bg-secondary disabled:text-muted-foreground" :disabled="!canSend" aria-label="ฝาก"><ArrowUp class="size-5" :stroke-width="2.6" /></button>
+          <button type="submit" class="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring active:opacity-60 disabled:bg-secondary disabled:text-muted-foreground" :disabled="!canSend" aria-label="ฝาก"><ArrowUp class="size-5" :stroke-width="2.6" /></button>
         </div>
       </div>
       <input ref="picker" type="file" accept="image/*" multiple class="hidden" @change="onPick">

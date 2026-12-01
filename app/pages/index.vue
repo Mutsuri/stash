@@ -157,19 +157,19 @@ function onDrop(e: DragEvent) {
     <ShelfView v-else-if="shelfView" :key="shelfView" :shelf="shelfView" :name="shelves[shelfView]" @settings="settingsOpen = true" />
     <main
       v-else
-      class="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2 md:gap-3"
+      class="view relative flex min-h-0 min-w-0 flex-1 flex-col gap-2 md:gap-3"
       @dragover.prevent="onDragOver" @dragleave="onDragLeave" @drop.prevent="onDrop"
     >
-      <div ref="feed" class="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[24px] bg-card" @scroll.passive="onScroll">
+      <div ref="feed" class="flex min-h-0 flex-1 flex-col overflow-y-auto panel" @scroll.passive="onScroll">
         <header class="bar sticky top-0 z-10 shrink-0 border-b border-border/70">
-          <div class="grid h-13 grid-cols-[1fr_auto_1fr] items-center px-2 md:flex md:gap-3 md:px-5">
+          <div class="grid h-14 grid-cols-[1fr_auto_1fr] items-center px-2 md:flex md:h-16 md:gap-3 md:px-4">
             <div class="flex md:hidden">
-              <Button variant="ghost" size="icon-lg" class="rounded-full text-link md:hidden" aria-label="ตั้งค่า" @click="settingsOpen = true"><Settings class="size-5.5" /></Button>
-              <Button variant="ghost" size="icon-lg" class="rounded-full text-link md:hidden" :aria-label="dark ? 'ใช้โหมดสว่าง' : 'ใช้โหมดมืด'" @click="toggle"><Sun v-if="dark" class="size-5.5" /><Moon v-else class="size-5.5" /></Button>
+              <Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground md:hidden" aria-label="ตั้งค่า" @click="settingsOpen = true"><Settings class="size-5.5" /></Button>
+              <Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground md:hidden" :aria-label="dark ? 'ใช้โหมดสว่าง' : 'ใช้โหมดมืด'" @click="toggle"><Sun v-if="dark" class="size-5.5" /><Moon v-else class="size-5.5" /></Button>
             </div>
             <RoomIcon :id="state.room" class="hidden md:grid" />
             <div>
-              <h1 class="text-[17px] font-semibold" :class="state.rooms.length > 1 && 'hidden md:block'">{{ currentRoom.name }}</h1>
+              <h1 class="text-[18px] font-bold" :class="state.rooms.length > 1 && 'hidden md:block'">{{ currentRoom.name }}</h1>
               <!-- มือถือ: กดชื่อห้องเพื่อสลับห้อง -->
               <DropdownMenu v-if="state.rooms.length > 1">
                 <DropdownMenuTrigger as-child>
@@ -184,30 +184,31 @@ function onDrop(e: DragEvent) {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
-            <FilterBar v-model="filter" class="ml-auto hidden w-96 md:grid" />
+            <FilterBar v-model="filter" class="ml-auto hidden md:flex" />
             <div class="flex justify-end">
-              <Button variant="ghost" size="icon-lg" class="rounded-full text-link md:hidden" aria-label="ค้นหา" @click="searchOpen = true"><Search class="size-5.5" /></Button>
+              <Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground md:hidden" aria-label="ค้นหา" @click="searchOpen = true"><Search class="size-5.5" /></Button>
               <Popover v-if="wide" v-model:open="pinsOpen">
                 <PopoverTrigger as-child>
-                  <Button variant="ghost" size="icon-lg" class="relative rounded-full text-link" :aria-label="`ของที่ปักไว้ ${pins.length} รายการ`"><Pin class="size-5.5" :class="pinsOpen && 'fill-current'" /></Button>
+                  <Button variant="ghost" size="icon-lg" class="relative rounded-xl text-muted-foreground" :aria-label="`ของที่ปักไว้ ${pins.length} รายการ`"><Pin class="size-5.5" :class="pinsOpen && 'fill-current'" /></Button>
                 </PopoverTrigger>
-                <PopoverContent align="end" :side-offset="10" :collision-padding="16" class="flex max-h-[min(36rem,75dvh)] w-[26rem] flex-col overflow-hidden rounded-[22px] border-border/60 bg-card p-0 shadow-2xl">
-                  <h2 class="flex shrink-0 items-center gap-2 border-b border-border/70 px-4 py-3 text-[17px] font-semibold"><Pin class="size-4.5 text-[#e8800a]" />ปักไว้<span class="font-normal tabular-nums text-muted-foreground">{{ pins.length || '' }}</span></h2>
+                <PopoverContent align="end" :side-offset="10" :collision-padding="16" class="flex max-h-[min(36rem,75dvh)] w-[26rem] flex-col overflow-hidden rounded-[20px] bg-card p-0 shadow-xl">
+                  <h2 class="flex shrink-0 items-center gap-2 border-b border-border/70 px-4 py-3 text-[17px] font-semibold"><Pin class="size-4.5 text-link" />ปักไว้<span class="font-normal tabular-nums text-muted-foreground">{{ pins.length || '' }}</span></h2>
                   <div class="min-h-0 overflow-y-auto p-3"><PinList @go="go" /></div>
                 </PopoverContent>
               </Popover>
-              <Button v-else variant="ghost" size="icon-lg" class="rounded-full text-link" aria-label="ของที่ปักไว้" @click="pinsOpen = true"><Pin class="size-5.5" /></Button>
+              <Button v-else variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground" aria-label="ของที่ปักไว้" @click="pinsOpen = true"><Pin class="size-5.5" /></Button>
             </div>
           </div>
           <div class="px-3 pb-2.5 md:hidden"><FilterBar v-model="filter" /></div>
         </header>
 
-          <div ref="content" class="mt-auto w-full pb-5 pt-2">
+          <div ref="content" class="mx-auto mt-auto w-full max-w-4xl pb-5 pt-2">
             <section v-for="d in days" :key="d.label" class="pb-1">
-              <h2 class="mx-3 mt-4 flex items-center gap-3 text-xs font-semibold text-muted-foreground md:mx-5"><span class="h-px flex-1 bg-border" />{{ d.label }}<span class="h-px flex-1 bg-border" /></h2>
+              <h2 class="mt-5 flex justify-center"><span class="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">{{ d.label }}</span></h2>
               <FeedItem v-for="(x, i) in d.items" :key="x.id" :item="x" :first="startsGroup(d.items, i)" @view="viewing = $event" />
             </section>
             <div v-if="!days.length" class="px-6 py-16 text-center text-muted-foreground">
+              <StashMark class="mx-auto mb-4 size-20" />
               {{ filter === 'all' ? 'ห้องนี้ยังว่าง พิมพ์ วางรูป หรือลากไฟล์มาฝากได้เลย' : 'ห้องนี้ไม่มีของชนิดนี้' }}
             </div>
           </div>
@@ -215,7 +216,7 @@ function onDrop(e: DragEvent) {
 
       <Composer ref="composer" @sent="onSent" />
 
-      <div v-if="dragging" class="pointer-events-none absolute inset-3 z-20 grid place-items-center rounded-[22px] border-2 border-dashed border-primary bg-background/85">
+      <div v-if="dragging" class="pointer-events-none absolute inset-3 z-20 grid place-items-center rounded-[22px] border-2 border-dashed border-primary bg-card/90">
         <p class="flex items-center gap-2 text-lg font-medium"><ImageDown class="size-6 text-primary" />วางรูปใน {{ currentRoom.name }}</p>
       </div>
     </main>
@@ -240,8 +241,8 @@ function onDrop(e: DragEvent) {
         <StashImg :image="viewing" full class="max-h-[75dvh] min-h-48 w-full rounded-[14px] object-contain" @ready="viewSrc = $event" />
         <div class="flex flex-wrap items-center justify-end gap-2">
           <template v-if="viewSrc">
-            <Button v-if="viewing.original && !isMoving(viewing)" variant="secondary" class="rounded-full" :disabled="shrinking" @click="saveSmall"><LoaderCircle v-if="shrinking" class="animate-spin" /><ImageDown v-else />โหลดแบบย่อ</Button>
-            <Button as-child class="rounded-full"><a :href="viewSrc" :download="viewing.name"><ImageDown />{{ viewing.original ? 'โหลดต้นฉบับ' : 'โหลดรูป' }} · {{ formatBytes(viewing.bytes) }}</a></Button>
+            <Button v-if="viewing.original && !isMoving(viewing)" variant="secondary" class="rounded-xl" :disabled="shrinking" @click="saveSmall"><LoaderCircle v-if="shrinking" class="animate-spin" /><ImageDown v-else />โหลดแบบย่อ</Button>
+            <Button as-child class="rounded-xl"><a :href="viewSrc" :download="viewing.name"><ImageDown />{{ viewing.original ? 'โหลดต้นฉบับ' : 'โหลดรูป' }} · {{ formatBytes(viewing.bytes) }}</a></Button>
           </template>
           <span v-else class="mr-auto text-sm text-muted-foreground">กำลังเปิดรูปเต็ม {{ formatBytes(viewing.bytes) }}</span>
         </div>

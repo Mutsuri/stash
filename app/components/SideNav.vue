@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Cloud, CloudAlert, Moon, RefreshCw, Search, Settings, Sun } from '@lucide/vue'
+import { Moon, Search, Settings, Sun } from '@lucide/vue'
+import Avatar from '@/components/Avatar.vue'
+import { useProfile } from '@/composables/useProfile'
 import type { View } from '@/composables/useStash'
 
 defineEmits<{ search: []; settings: [] }>()
@@ -13,57 +15,47 @@ const pages: { id: View; name: string }[] = [
   { id: 'anime', name: 'ชั้นอนิเมะ' },
   { id: 'vault', name: 'ตู้รหัส' },
 ]
-const row = 'flex h-11 w-full items-center gap-3 rounded-xl px-2.5 text-left text-[15px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring'
-const on = 'bg-primary text-primary-foreground font-medium'
-const off = 'hover:bg-accent/70'
+const profile = useProfile()
+const links = computed(() => [
+  ...state.rooms.map((r) => ({ id: r.id, name: r.name, count: countOf(r.id), active: state.view === 'chat' && state.room === r.id, go: () => openRoom(r.id) })),
+  ...pages.map((p) => ({ ...p, count: 0, active: state.view === p.id, go: () => { state.view = p.id } })),
+])
+const status = computed(() => sync.status === 'error' ? sync.error : sync.status === 'syncing' ? 'กำลังซิงก์' : sync.pending ? `รอส่ง ${sync.pending} รายการ` : 'ซิงก์แล้ว')
 </script>
 
 <template>
-  <nav class="hidden w-68 shrink-0 flex-col overflow-y-auto rounded-[24px] bg-sidebar p-3 md:flex" aria-label="เมนูหลัก">
-    <div class="flex items-center justify-between px-2 pb-3 pt-1">
-      <span class="flex items-center gap-2.5 text-[26px] font-bold tracking-tight"><StashMark class="size-8" />Stash</span>
-      <Button variant="ghost" size="icon" class="rounded-full text-link" :aria-label="dark ? 'ใช้โหมดสว่าง' : 'ใช้โหมดมืด'" @click="toggle">
-        <Sun v-if="dark" class="size-5" /><Moon v-else class="size-5" />
-      </Button>
+  <nav class="panel hidden w-64 shrink-0 flex-col overflow-y-auto p-3 md:flex" aria-label="เมนูหลัก">
+    <div class="flex items-center gap-3 px-2 pb-4 pt-2">
+      <StashMark class="size-10" /><span class="text-[22px] font-bold tracking-tight">Stash</span>
     </div>
 
-    <button class="mb-5 flex h-9 shrink-0 items-center gap-2 rounded-[10px] bg-secondary px-2.5 text-[15px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" @click="$emit('search')">
-      <Search class="size-4" /> ค้นหา
-      <kbd class="ml-auto font-sans text-xs">Ctrl K</kbd>
+    <button class="mb-4 flex h-11 shrink-0 items-center gap-2.5 rounded-xl border px-3 text-[15px] text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" @click="$emit('search')">
+      <Search class="size-4.5" />ค้นหา
+      <kbd class="ml-auto rounded-md bg-secondary px-1.5 py-0.5 font-sans text-xs">Ctrl K</kbd>
     </button>
 
-    <h2 v-if="state.rooms.length > 1" class="px-2.5 pb-1.5 text-[13px] text-muted-foreground">ห้อง</h2>
-    <div class="space-y-0.5">
+    <div class="space-y-1">
       <button
-        v-for="r in state.rooms" :key="r.id"
-        :class="[row, state.view === 'chat' && state.room === r.id ? on : off]"
-        :aria-current="state.view === 'chat' && state.room === r.id ? 'page' : undefined"
-        @click="openRoom(r.id)"
+        v-for="l in links" :key="l.id"
+        class="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+        :class="l.active ? 'bg-primary font-semibold text-primary-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'"
+        :aria-current="l.active ? 'page' : undefined" @click="l.go"
       >
-        <RoomIcon :id="r.id" />
-        <span class="truncate">{{ r.name }}</span>
-        <span class="ml-auto tabular-nums" :class="state.view === 'chat' && state.room === r.id ? '' : 'text-muted-foreground'">{{ countOf(r.id) || '' }}</span>
+        <RoomIcon :id="l.id" plain /><span class="truncate">{{ l.name }}</span>
+        <span v-if="l.count" class="ml-auto text-[13px] font-normal tabular-nums">{{ l.count }}</span>
       </button>
     </div>
 
-    <h2 class="px-2.5 pb-1.5 pt-5 text-[13px] text-muted-foreground">คลัง</h2>
-    <div class="space-y-0.5">
-      <button
-        v-for="p in pages" :key="p.id"
-        :class="[row, state.view === p.id ? on : off]"
-        :aria-current="state.view === p.id ? 'page' : undefined"
-        @click="state.view = p.id"
-      >
-        <RoomIcon :id="p.id" />{{ p.name }}
+    <div class="mt-auto flex shrink-0 items-center gap-0.5 rounded-2xl bg-secondary p-1.5">
+      <button class="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl p-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="แก้โปรไฟล์" @click="profile.state.editing = true">
+        <Avatar class="size-9" />
+        <span class="min-w-0">
+          <span class="block truncate text-[14px] font-semibold leading-5">{{ profile.displayName.value }}</span>
+          <span class="flex items-center gap-1.5 text-xs leading-4 text-muted-foreground" :title="status"><span class="size-1.5 shrink-0 rounded-full" :class="sync.status === 'error' ? 'bg-destructive' : sync.status === 'syncing' ? 'animate-pulse bg-primary' : sync.pending ? 'bg-primary' : 'bg-[#3aa76d]'" /><span class="truncate">{{ status }}</span></span>
+        </span>
       </button>
+      <Button variant="ghost" size="icon" class="rounded-xl text-muted-foreground" :aria-label="dark ? 'ใช้โหมดสว่าง' : 'ใช้โหมดมืด'" @click="toggle"><Sun v-if="dark" class="size-4.5" /><Moon v-else class="size-4.5" /></Button>
+      <Button variant="ghost" size="icon" class="rounded-xl text-muted-foreground" aria-label="ตั้งค่าและสถานะซิงก์" @click="$emit('settings')"><Settings class="size-4.5" /></Button>
     </div>
-
-    <button :class="[row, off, 'mt-auto shrink-0']" aria-label="ตั้งค่าและสถานะซิงก์" @click="$emit('settings')">
-      <RefreshCw v-if="sync.status === 'syncing'" class="size-5 animate-spin text-muted-foreground" />
-      <CloudAlert v-else-if="sync.status === 'error'" class="size-5 text-destructive" />
-      <Cloud v-else class="size-5 text-muted-foreground" />
-      <span class="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">{{ sync.status === 'error' ? sync.error : sync.status === 'syncing' ? 'กำลังซิงก์' : sync.pending ? `รอส่ง ${sync.pending} รายการ` : 'ซิงก์แล้ว' }}</span>
-      <Settings class="size-5 text-muted-foreground" />
-    </button>
   </nav>
 </template>

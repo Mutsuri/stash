@@ -134,14 +134,14 @@ function drop() {
     ref="root" class="relative flex min-h-0 flex-1 flex-col" @paste="onPaste"
     @dragover.prevent="dragging = Boolean($event.dataTransfer?.types.includes('Files'))" @dragleave="onDragLeave" @drop.prevent="onDrop"
   >
-    <header class="flex h-13 shrink-0 items-center gap-1 border-b border-border/70 px-2 md:pl-6 md:pr-4">
-      <Button variant="ghost" class="rounded-full px-2 text-[16px] text-link md:hidden" @click="open(null)"><ChevronLeft class="size-6" />โน๊ต</Button>
+    <header class="flex h-14 shrink-0 items-center gap-1 border-b border-border/70 px-2 md:pl-6 md:pr-4">
+      <Button variant="ghost" class="rounded-xl px-2 text-[16px] text-link md:hidden" @click="open(null)"><ChevronLeft class="size-6" />โน๊ต</Button>
       <p class="min-w-0 flex-1 truncate text-[13px]" :class="state.errors[note.id] ? 'text-destructive' : 'text-muted-foreground'" role="status">{{ busy ? 'กำลังเตรียมรูป' : status }}</p>
-      <Button variant="ghost" size="icon-lg" class="rounded-full text-link" aria-label="เพิ่มเช็กลิสต์" @click="addCheck()"><ListChecks class="size-5.5" /></Button>
-      <Button variant="ghost" size="icon-lg" class="rounded-full text-link" aria-label="เพิ่มรูป" @click="picker?.click()"><ImagePlus class="size-5.5" /></Button>
-      <Button variant="ghost" size="icon-lg" class="rounded-full" :class="note.pinned ? 'text-[#e8800a]' : 'text-link'" :aria-pressed="note.pinned" aria-label="ปักหมุดโน๊ต" @click="togglePin"><Pin class="size-5.5" :class="note.pinned && 'fill-current'" /></Button>
+      <Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground" aria-label="เพิ่มเช็กลิสต์" @click="addCheck()"><ListChecks class="size-5.5" /></Button>
+      <Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground" aria-label="เพิ่มรูป" @click="picker?.click()"><ImagePlus class="size-5.5" /></Button>
+      <Button variant="ghost" size="icon-lg" class="rounded-xl" :class="note.pinned ? 'text-link' : 'text-muted-foreground'" :aria-pressed="note.pinned" aria-label="ปักหมุดโน๊ต" @click="togglePin"><Pin class="size-5.5" :class="note.pinned && 'fill-current'" /></Button>
       <DropdownMenu>
-        <DropdownMenuTrigger as-child><Button variant="ghost" size="icon-lg" class="rounded-full text-link" aria-label="ตัวเลือกของโน๊ต"><Ellipsis class="size-5.5" /></Button></DropdownMenuTrigger>
+        <DropdownMenuTrigger as-child><Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground" aria-label="ตัวเลือกของโน๊ต"><Ellipsis class="size-5.5" /></Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end" class="w-52">
           <DropdownMenuItem @select="togglePin"><component :is="note.pinned ? PinOff : Pin" />{{ note.pinned ? 'เลิกปัก' : 'ปักหมุด' }}</DropdownMenuItem>
           <DropdownMenuItem :disabled="!plain" @select="copy(plain)"><Copy />คัดลอกข้อความ</DropdownMenuItem>
@@ -154,7 +154,7 @@ function drop() {
     <div class="min-h-0 flex-1 overflow-y-auto">
       <div class="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 pb-10 pt-4 md:px-6">
         <input
-          ref="titleEl" v-model="note.title" class="w-full bg-transparent text-[28px] font-bold leading-9 outline-none placeholder:text-muted-foreground/60" placeholder="หัวข้อ" aria-label="หัวข้อโน๊ต"
+          ref="titleEl" v-model="note.title" class="w-full bg-transparent text-[28px] font-bold leading-10 outline-none placeholder:text-muted-foreground/60" placeholder="หัวข้อ" aria-label="หัวข้อโน๊ต"
           @input="changed" @keydown.enter.prevent="!$event.isComposing && bodyEl?.focus()"
         >
         <textarea

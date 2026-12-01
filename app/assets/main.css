@@ -3,59 +3,60 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* สีตามระบบ iOS: พื้นแบบ grouped + ฟ้าระบบ */
+/* สีจากนกถือพุดดิ้ง: คัสตาร์ดเป็นสีเน้น คาราเมลเป็นตัวอักษรเน้น พื้นกลางไม่แย่งสายตา */
 :root {
   color-scheme: light;
   --radius: 0.75rem;
-  --background: #e8e8ee;
-  --foreground: #000;
+  --background: #efeff1;
+  --foreground: #1b1b1e;
   --card: #fff;
-  --card-foreground: #000;
+  --card-foreground: #1b1b1e;
   --popover: #fff;
-  --popover-foreground: #000;
-  --primary: #007aff;
-  --primary-foreground: #fff;
-  --secondary: #efeff4;
-  --secondary-foreground: #000;
-  --muted: #e5e5ea;
-  --muted-foreground: #66666b;
-  --accent: #e0e0e6;
-  --accent-foreground: #000;
-  --destructive: #e0281e;
-  --border: #d6d6db;
-  --input: #d1d1d6;
-  --ring: #007aff;
+  --popover-foreground: #1b1b1e;
+  --primary: #ffd75e;
+  --primary-foreground: #2b1f08;
+  --secondary: #f4f4f6;
+  --secondary-foreground: #1b1b1e;
+  --muted: #ececef;
+  --muted-foreground: #66666e;
+  --accent: #e9e9ed;
+  --accent-foreground: #1b1b1e;
+  --destructive: #d42f2f;
+  --border: #e2e2e6;
+  --input: #d6d6dc;
+  --ring: #c08a12;
   --sidebar: #fff;
   --segment: #fff;
-  --link: #0066d6;
+  --link: #8a5a0a;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #000;
-  --foreground: #fff;
-  --card: #1c1c1e;
-  --card-foreground: #fff;
-  --popover: #2c2c2e;
-  --popover-foreground: #fff;
-  --primary: #0a84ff;
-  --secondary: #2c2c2e;
-  --secondary-foreground: #fff;
-  --muted: #2c2c2e;
-  --muted-foreground: #98989f;
-  --accent: #3a3a3c;
-  --accent-foreground: #fff;
-  --destructive: #ff453a;
-  --border: #38383a;
-  --input: #3a3a3c;
-  --ring: #0a84ff;
-  --sidebar: #1c1c1e;
-  --segment: #636366;
-  --link: #4aa3ff;
+  --background: #0f0f11;
+  --foreground: #f3f2ef;
+  --card: #18181b;
+  --card-foreground: #f3f2ef;
+  --popover: #222226;
+  --popover-foreground: #f3f2ef;
+  --primary: #ffd86b;
+  --primary-foreground: #2b1f08;
+  --secondary: #222226;
+  --secondary-foreground: #f3f2ef;
+  --muted: #26262b;
+  --muted-foreground: #a1a1aa;
+  --accent: #2c2c32;
+  --accent-foreground: #f3f2ef;
+  --destructive: #ff6961;
+  --border: #2b2b30;
+  --input: #35353b;
+  --ring: #ffd86b;
+  --sidebar: #18181b;
+  --segment: #36363d;
+  --link: #ffd97a;
 }
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans Thai", system-ui, sans-serif;
+  --font-sans: "Anuphan", "Noto Sans Thai", -apple-system, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "IBM Plex Mono", Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -91,6 +92,13 @@
   button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
 }
 
+/* การ์ดหลักของแต่ละส่วน */
+@utility panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
 /* แถบโปร่งเบลอ */
 @utility bar {
   background: color-mix(in srgb, var(--card) 78%, transparent);
@@ -98,14 +106,12 @@
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
 
-/* เมนูและแผ่นของ shadcn ให้เป็นแบบ iOS */
+/* เมนูและแผ่นของ shadcn */
 [data-slot="dropdown-menu-content"], [data-slot="context-menu-content"],
 [data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-sub-content"] {
-  background: color-mix(in srgb, var(--popover) 82%, transparent);
-  backdrop-filter: saturate(180%) blur(30px);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  border-radius: 14px;
-  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+  background: var(--popover);
+  border-radius: 16px;
+  border-color: var(--border);
   padding: 5px;
   box-shadow: 0 12px 40px rgb(0 0 0 / 0.22);
 }
@@ -117,7 +123,16 @@
   font-size: 15px;
   gap: 12px;
 }
-[data-slot="dialog-content"] { border-radius: 22px; }
+[data-slot="dialog-content"] { border-radius: 24px; }
+[data-slot="dialog-overlay"] { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+[data-slot="command-input-wrapper"] { height: 56px; padding-inline: 18px; }
+[data-slot="command-input"] { font-size: 16px; }
+[data-slot="dialog-close"] { display: grid; place-items: center; width: 32px; height: 32px; top: 12px; right: 12px; border-radius: 10px; }
+[data-slot="dialog-close"]:hover { background: var(--accent); }
+
+/* เปลี่ยนหน้าให้นุ่มขึ้น */
+.view { animation: view-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
 [data-slot="sheet-content"] > button:last-child {
   display: grid;
   place-items: center;
@@ -132,7 +147,6 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .bar { background: var(--card); }
-  [data-slot$="menu-content"], [data-slot$="sub-content"] { background: var(--popover); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

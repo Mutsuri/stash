@@ -38,9 +38,9 @@ const field = 'w-full min-w-0 bg-transparent px-4 pb-2.5 text-[17px] leading-6 o
 <template>
   <form class="flex min-h-0 flex-1 flex-col" autocomplete="off" @submit.prevent="submit">
     <header class="flex h-13 shrink-0 items-center justify-between border-b border-border/70 px-2 md:px-4">
-      <Button type="button" variant="ghost" class="rounded-full text-[16px] text-link" @click="emit('cancel')">ยกเลิก</Button>
+      <Button type="button" variant="ghost" class="rounded-xl text-[16px] text-link" @click="emit('cancel')">ยกเลิก</Button>
       <h2 class="text-[17px] font-semibold">{{ value ? 'แก้ไขรหัส' : 'รหัสใหม่' }}</h2>
-      <Button type="submit" variant="ghost" class="rounded-full text-[16px] font-semibold text-link" :disabled="!ready">บันทึก</Button>
+      <Button type="submit" variant="ghost" class="rounded-xl text-[16px] font-semibold text-link" :disabled="!ready">บันทึก</Button>
     </header>
     <div class="min-h-0 flex-1 overflow-y-auto">
       <div class="mx-auto w-full max-w-xl px-4 pb-10 pt-5 md:px-6">
@@ -51,13 +51,13 @@ const field = 'w-full min-w-0 bg-transparent px-4 pb-2.5 text-[17px] leading-6 o
             <label :class="label" for="secret-password">รหัสผ่าน</label>
             <div class="flex items-center pb-1 pr-2">
               <input id="secret-password" v-model="draft.password" :class="[field, shown && 'font-mono']" :type="shown ? 'text' : 'password'" autocomplete="new-password" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true">
-              <Button type="button" variant="ghost" size="icon" class="rounded-full text-link" :aria-label="shown ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'" @click="shown = !shown"><EyeOff v-if="shown" class="size-5" /><Eye v-else class="size-5" /></Button>
-              <Button type="button" variant="ghost" size="icon" class="rounded-full text-link" :aria-expanded="gen" aria-label="สุ่มรหัสผ่าน" @click="toggleGen"><Dices class="size-5" /></Button>
+              <Button type="button" variant="ghost" size="icon" class="rounded-xl text-muted-foreground" :aria-label="shown ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'" @click="shown = !shown"><EyeOff v-if="shown" class="size-5" /><Eye v-else class="size-5" /></Button>
+              <Button type="button" variant="ghost" size="icon" class="rounded-xl text-muted-foreground" :aria-expanded="gen" aria-label="สุ่มรหัสผ่าน" @click="toggleGen"><Dices class="size-5" /></Button>
             </div>
             <div v-if="gen" class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t px-4 py-3 text-[15px]">
               <label class="flex flex-1 items-center gap-3"><span class="whitespace-nowrap tabular-nums">{{ length }} ตัว</span><input v-model.number="length" type="range" min="8" max="40" class="min-w-28 flex-1 accent-(--primary)" aria-label="ความยาวรหัส" @input="roll"></label>
               <label class="flex items-center gap-2"><input v-model="symbols" type="checkbox" class="size-5 accent-(--primary)" @change="roll">อักขระพิเศษ</label>
-              <Button type="button" size="sm" class="rounded-full" @click="roll">สุ่มใหม่</Button>
+              <Button type="button" size="sm" class="rounded-xl" @click="roll">สุ่มใหม่</Button>
             </div>
           </div>
           <label class="block"><span :class="label">โน๊ต</span><textarea v-model="draft.note" rows="3" class="field-sizing-content min-h-20 resize-none" :class="field" placeholder="คำถามกันลืม รหัสสำรอง ฯลฯ" /></label>

@@ -62,22 +62,22 @@ async function makeCat() {
   await addCat(props.shelf, newCat.value)
   newCat.value = ''
 }
-const chip = 'h-9 shrink-0 rounded-full px-4 text-[15px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring'
+const chip = 'h-9 shrink-0 rounded-xl px-3.5 text-[14px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring'
 </script>
 
 <template>
-  <section class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-card" :aria-label="name">
-    <header class="flex shrink-0 items-center gap-2 px-4 pt-3 md:px-6">
+  <section class="view flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden panel" :aria-label="name">
+    <header class="flex shrink-0 items-center gap-2 px-4 pt-4 md:px-6">
       <h1 class="text-[22px] font-bold">{{ name }}</h1>
       <span class="tabular-nums text-muted-foreground">{{ all.length || '' }}</span>
-      <label class="ml-auto hidden h-9 w-64 items-center gap-2 rounded-[10px] bg-secondary px-2.5 focus-within:ring-2 focus-within:ring-ring md:flex">
+      <label class="ml-auto hidden h-10 w-64 items-center gap-2 rounded-xl bg-secondary px-3 focus-within:ring-2 focus-within:ring-ring md:flex">
         <Search class="size-4 shrink-0 text-muted-foreground" />
         <input v-model="query" type="search" class="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground" placeholder="ค้นบนชั้น" aria-label="ค้นบนชั้น" autocomplete="off">
       </label>
       <div class="flex max-md:ml-auto">
-        <Button variant="ghost" size="icon-lg" class="rounded-full text-link md:hidden" aria-label="ตั้งค่า" @click="emit('settings')"><Settings class="size-5.5" /></Button>
+        <Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground md:hidden" aria-label="ตั้งค่า" @click="emit('settings')"><Settings class="size-5.5" /></Button>
         <DropdownMenu>
-          <DropdownMenuTrigger as-child><Button variant="ghost" size="icon-lg" class="rounded-full text-link" aria-label="ตัวเลือกของชั้น"><Ellipsis class="size-5.5" /></Button></DropdownMenuTrigger>
+          <DropdownMenuTrigger as-child><Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground" aria-label="ตัวเลือกของชั้น"><Ellipsis class="size-5.5" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" class="w-56">
             <DropdownMenuItem @select="sort = 'new'"><Clock />เพิ่มล่าสุดก่อน<Check v-if="sort === 'new'" class="ml-auto text-link" /></DropdownMenuItem>
             <DropdownMenuItem @select="sort = 'name'"><ArrowDownAZ />เรียงตามชื่อ<Check v-if="sort === 'name'" class="ml-auto text-link" /></DropdownMenuItem>
@@ -85,26 +85,26 @@ const chip = 'h-9 shrink-0 rounded-full px-4 text-[15px] outline-none transition
             <DropdownMenuItem @select="managing = true"><Tags />จัดการหมวดหมู่</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <Button variant="ghost" size="icon-lg" class="rounded-full text-link" aria-label="เพิ่มเรื่อง" @click="adding = {}"><Plus class="size-6" /></Button>
+        <Button class="ml-1 h-10 rounded-xl" @click="adding = {}"><Plus class="size-4.5" />เพิ่มเรื่อง</Button>
       </div>
     </header>
-    <label class="mx-4 mt-2 flex h-9 shrink-0 items-center gap-2 rounded-[10px] bg-secondary px-2.5 md:hidden">
+    <label class="mx-4 mt-2 flex h-10 shrink-0 items-center gap-2 rounded-xl bg-secondary px-3 md:hidden">
       <Search class="size-4 shrink-0 text-muted-foreground" />
       <input v-model="query" type="search" class="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground" placeholder="ค้นบนชั้น" aria-label="ค้นบนชั้น" autocomplete="off">
     </label>
 
     <div class="flex shrink-0 gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] md:px-6" role="group" aria-label="หมวดหมู่">
-      <button :class="[chip, cat === null ? 'bg-foreground text-background' : 'bg-secondary']" :aria-pressed="cat === null" @click="cat = null">ทั้งหมด</button>
-      <button v-for="c in cats" :key="c.id" :class="[chip, cat === c.id ? 'bg-foreground text-background' : 'bg-secondary']" :aria-pressed="cat === c.id" @click="cat = c.id">{{ c.name }} <span class="tabular-nums opacity-60">{{ count(c.id) }}</span></button>
-      <button v-if="cats.length && bare.length" :class="[chip, cat === NONE ? 'bg-foreground text-background' : 'bg-secondary']" :aria-pressed="cat === NONE" @click="cat = NONE">ไม่มีหมวด <span class="tabular-nums opacity-60">{{ bare.length }}</span></button>
+      <button :class="[chip, cat === null ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground hover:text-foreground']" :aria-pressed="cat === null" @click="cat = null">ทั้งหมด</button>
+      <button v-for="c in cats" :key="c.id" :class="[chip, cat === c.id ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground hover:text-foreground']" :aria-pressed="cat === c.id" @click="cat = c.id">{{ c.name }} <span class="tabular-nums opacity-60">{{ count(c.id) }}</span></button>
+      <button v-if="cats.length && bare.length" :class="[chip, cat === NONE ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground hover:text-foreground']" :aria-pressed="cat === NONE" @click="cat = NONE">ไม่มีหมวด <span class="tabular-nums opacity-60">{{ bare.length }}</span></button>
       <button :class="[chip, 'text-link']" @click="managing = true">{{ cats.length ? 'แก้หมวด' : '+ ตั้งหมวดหมู่' }}</button>
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-6 md:px-6">
-      <ul v-if="shown.length" class="grid grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(8.75rem,1fr))] md:gap-x-5">
+      <ul v-if="shown.length" class="grid grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] md:gap-x-5">
         <li v-for="t in shown" :key="t.id">
           <button class="group block w-full rounded-[12px] text-left outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:opacity-70" @click="state.openId = t.id">
-            <CoverImg :name="namesOf(t).th || t.name" :url="t.coverUrl" :image="t.cover" class="transition-shadow group-hover:shadow-lg" />
+            <CoverImg :name="namesOf(t).th || t.name" :url="t.coverUrl" :image="t.cover" class="transition-transform duration-200 group-hover:-translate-y-1" />
             <span class="mt-2 line-clamp-2 text-[14px] font-medium leading-5 md:text-[15px]" :title="namesOf(t).th || namesOf(t).jp">{{ namesOf(t).th || namesOf(t).jp }}</span>
             <span v-if="namesOf(t).th && namesOf(t).jp" class="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground" :title="namesOf(t).jp">{{ namesOf(t).jp }}</span>
           </button>
@@ -112,8 +112,9 @@ const chip = 'h-9 shrink-0 rounded-full px-4 text-[15px] outline-none transition
       </ul>
       <div v-else class="grid h-full place-items-center p-8 text-center text-muted-foreground">
         <div>
+          <StashMark class="mx-auto mb-4 size-20" />
           <p>{{ query ? 'ไม่เจอบนชั้น ลองคำที่สั้นลง' : cat ? 'หมวดนี้ยังไม่มีเรื่อง' : 'ชั้นยังว่าง' }}</p>
-          <Button v-if="!query" class="mt-4 rounded-full px-5" @click="adding = {}"><Plus />เพิ่มเรื่อง</Button>
+          <Button v-if="!query" class="mt-4 rounded-xl px-5" @click="adding = {}"><Plus />เพิ่มเรื่อง</Button>
         </div>
       </div>
     </div>
@@ -129,17 +130,17 @@ const chip = 'h-9 shrink-0 rounded-full px-4 text-[15px] outline-none transition
           <li v-for="c in cats" :key="c.id" class="flex min-h-12 items-center gap-1 pl-4 pr-2">
             <form v-if="renaming === c.id" class="flex min-w-0 flex-1 items-center" @submit.prevent="finishRename">
               <input v-model="renameText" autofocus maxlength="30" class="min-w-0 flex-1 bg-transparent text-[16px] outline-none" aria-label="ชื่อหมวด">
-              <Button type="submit" variant="ghost" class="rounded-full text-link">เสร็จ</Button>
+              <Button type="submit" variant="ghost" class="rounded-xl text-link">เสร็จ</Button>
             </form>
             <template v-else>
               <span class="min-w-0 flex-1 truncate text-[16px]">{{ c.name }} <span class="tabular-nums text-muted-foreground">{{ count(c.id) }}</span></span>
-              <Button variant="ghost" size="icon" class="rounded-full text-link" :aria-label="`เปลี่ยนชื่อ ${c.name}`" @click="startRename(c)"><Pencil /></Button>
-              <Button variant="ghost" size="icon" class="rounded-full text-destructive" :aria-label="`ลบหมวด ${c.name}`" @click="dropCat(c)"><Trash2 /></Button>
+              <Button variant="ghost" size="icon" class="rounded-xl text-muted-foreground" :aria-label="`เปลี่ยนชื่อ ${c.name}`" @click="startRename(c)"><Pencil /></Button>
+              <Button variant="ghost" size="icon" class="rounded-xl text-destructive" :aria-label="`ลบหมวด ${c.name}`" @click="dropCat(c)"><Trash2 /></Button>
             </template>
           </li>
           <li><form class="flex min-h-12 items-center pl-4 pr-2" @submit.prevent="makeCat">
             <input v-model="newCat" maxlength="30" class="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground" placeholder="หมวดใหม่" aria-label="ชื่อหมวดใหม่">
-            <Button type="submit" variant="ghost" class="rounded-full text-link" :disabled="!newCat.trim()">เพิ่ม</Button>
+            <Button type="submit" variant="ghost" class="rounded-xl text-link" :disabled="!newCat.trim()">เพิ่ม</Button>
           </form></li>
         </ul>
       </DialogContent>

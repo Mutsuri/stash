@@ -61,7 +61,7 @@ const row = 'flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left text-
 
       <div class="divide-y overflow-hidden rounded-[14px] bg-secondary">
         <button :class="row" @click="syncNow">
-          <RefreshCw class="size-5 text-link" :class="sync.status === 'syncing' && 'animate-spin'" />
+          <RefreshCw class="size-5 text-muted-foreground" :class="sync.status === 'syncing' && 'animate-spin'" />
           <span class="flex-1">ซิงก์ตอนนี้<span class="block text-[13px]" :class="sync.status === 'error' ? 'text-destructive' : 'text-muted-foreground'">{{ status }}</span></span>
           <span v-if="sync.pending" class="text-[13px] text-muted-foreground">รอส่ง {{ sync.pending }}</span>
         </button>
@@ -70,14 +70,14 @@ const row = 'flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left text-
       <div>
         <h3 class="px-4 pb-1.5 text-[13px] text-muted-foreground">รหัสลับ</h3>
         <div class="divide-y overflow-hidden rounded-[14px] bg-secondary">
-          <button :class="row" @click="copy(secretText())"><Copy class="size-5 text-link" />คัดลอกไปเชื่อมเครื่องอื่น</button>
-          <button v-if="!editing" :class="row" @click="editing = true"><KeyRound class="size-5 text-link" />ใส่รหัสลับใหม่</button>
+          <button :class="row" @click="copy(secretText())"><Copy class="size-5 text-muted-foreground" />คัดลอกไปเชื่อมเครื่องอื่น</button>
+          <button v-if="!editing" :class="row" @click="editing = true"><KeyRound class="size-5 text-muted-foreground" />ใส่รหัสลับใหม่</button>
           <form v-else class="p-3" @submit.prevent="saveSecret">
             <input v-model="secret" type="password" autocomplete="off" class="h-11 w-full rounded-[10px] bg-card px-3 text-[16px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" placeholder="รหัสลับใหม่จากชีต" aria-label="รหัสลับใหม่">
             <p v-if="error" class="px-1 pt-2 text-[13px] text-destructive" role="alert">{{ error }}</p>
             <div class="mt-3 flex gap-2">
-              <Button type="button" variant="secondary" class="flex-1 rounded-full bg-card" @click="editing = false">ยกเลิก</Button>
-              <Button type="submit" class="flex-1 rounded-full" :disabled="!secret.trim() || busy">บันทึก</Button>
+              <Button type="button" variant="secondary" class="flex-1 rounded-xl bg-card" @click="editing = false">ยกเลิก</Button>
+              <Button type="submit" class="flex-1 rounded-xl" :disabled="!secret.trim() || busy">บันทึก</Button>
             </div>
           </form>
         </div>
@@ -90,8 +90,8 @@ const row = 'flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left text-
           <p class="text-[15px] leading-6">ล้างข้อมูล Stash ออกจากเครื่องนี้ ของที่ซิงก์แล้วยังอยู่ในชีต</p>
           <p v-if="sync.pending" class="mt-1 text-[15px] font-semibold text-destructive">มี {{ sync.pending }} รายการที่ยังไม่ได้ส่ง จะหายไป</p>
           <div class="mt-3 flex gap-2">
-            <Button variant="secondary" class="flex-1 rounded-full bg-card" @click="confirming = false">ยกเลิก</Button>
-            <Button variant="destructive" class="flex-1 rounded-full" @click="disconnect">ล้างเครื่องนี้</Button>
+            <Button variant="secondary" class="flex-1 rounded-xl bg-card" @click="confirming = false">ยกเลิก</Button>
+            <Button variant="destructive" class="flex-1 rounded-xl" @click="disconnect">ล้างเครื่องนี้</Button>
           </div>
         </div>
       </div>

@@ -13,15 +13,15 @@ const tabs: { id: View; name: string; icon: typeof Inbox }[] = [
 </script>
 
 <template>
-  <nav class="grid shrink-0 grid-cols-5 rounded-[24px] bg-sidebar md:hidden" aria-label="เมนูหลัก">
+  <nav class="panel grid shrink-0 grid-cols-5 p-1 md:hidden" aria-label="เมนูหลัก">
     <button
       v-for="t in tabs" :key="t.id"
-      class="flex h-13 flex-col items-center justify-center gap-0.5 text-[11px] font-medium active:opacity-60"
-      :class="state.view === t.id ? 'text-link' : 'text-muted-foreground'"
+      class="flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-ring active:opacity-60"
+      :class="state.view === t.id ? 'font-semibold text-foreground' : 'font-medium text-muted-foreground'"
       :aria-current="state.view === t.id ? 'page' : undefined"
       @click="state.view = t.id"
     >
-      <component :is="t.icon" class="size-6" :stroke-width="state.view === t.id ? 2.2 : 1.8" />{{ t.name }}
+      <span class="grid h-7 w-13 place-items-center rounded-full transition-colors" :class="state.view === t.id && 'bg-primary text-primary-foreground'"><component :is="t.icon" class="size-5" :stroke-width="1.9" /></span>{{ t.name }}
     </button>
   </nav>
 </template>

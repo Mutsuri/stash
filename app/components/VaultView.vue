@@ -103,7 +103,7 @@ const field = 'h-12 w-full bg-transparent px-4 text-[16px] outline-none placehol
 
 <template>
   <!-- เครื่องนี้ยังไม่เคยใส่รหัสหลัก หรือยังไม่เคยตั้ง -->
-  <section v-if="!state.open" class="grid min-h-0 min-w-0 flex-1 place-items-center overflow-y-auto rounded-[24px] bg-card p-6" aria-label="ตู้รหัส">
+  <section v-if="!state.open" class="view grid min-h-0 min-w-0 flex-1 place-items-center overflow-y-auto panel p-6" aria-label="ตู้รหัส">
     <form class="w-full max-w-sm text-center" @submit.prevent="submit">
       <RoomIcon id="vault" class="mx-auto mb-4 size-16! rounded-[16px]! [&_svg]:size-8!" />
       <h1 class="text-[26px] font-bold">{{ state.hasLock ? 'ใส่รหัสหลัก' : 'ตั้งรหัสหลัก' }}</h1>
@@ -126,22 +126,22 @@ const field = 'h-12 w-full bg-transparent px-4 text-[16px] outline-none placehol
     </form>
   </section>
 
-  <div v-else class="flex min-h-0 min-w-0 flex-1 gap-2 md:gap-3">
-    <section class="flex w-full shrink-0 flex-col overflow-hidden rounded-[24px] bg-card md:w-80" :class="(current || editing) && 'max-md:hidden'" aria-label="รายการรหัส">
-      <header class="flex items-center justify-between px-4 pt-3">
+  <div v-else class="view flex min-h-0 min-w-0 flex-1 gap-2 md:gap-3">
+    <section class="flex w-full shrink-0 flex-col overflow-hidden panel md:w-80" :class="(current || editing) && 'max-md:hidden'" aria-label="รายการรหัส">
+      <header class="flex items-center justify-between px-4 pb-1 pt-4">
         <h1 class="text-[22px] font-bold">ตู้รหัส</h1>
         <div class="flex">
-          <Button variant="ghost" size="icon-lg" class="rounded-full text-link md:hidden" aria-label="ตั้งค่า" @click="emit('settings')"><Settings class="size-5.5" /></Button>
+          <Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground md:hidden" aria-label="ตั้งค่า" @click="emit('settings')"><Settings class="size-5.5" /></Button>
           <DropdownMenu>
-            <DropdownMenuTrigger as-child><Button variant="ghost" size="icon-lg" class="rounded-full text-link" aria-label="ตัวเลือกของตู้"><Ellipsis class="size-5.5" /></Button></DropdownMenuTrigger>
+            <DropdownMenuTrigger as-child><Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground" aria-label="ตัวเลือกของตู้"><Ellipsis class="size-5.5" /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end" class="w-52">
               <DropdownMenuItem @select="changing = true"><KeyRound />เปลี่ยนรหัสหลัก</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" size="icon-lg" class="rounded-full text-link" aria-label="เพิ่มรหัส" @click="startNew"><Plus class="size-6" /></Button>
+          <Button class="ml-1 h-10 rounded-xl" @click="startNew"><Plus class="size-4.5" />เพิ่มรหัส</Button>
         </div>
       </header>
-      <label class="mx-3 mb-2 mt-1 flex h-9 items-center gap-2 rounded-[10px] bg-secondary px-2.5 focus-within:ring-2 focus-within:ring-ring">
+      <label class="mx-3 mb-2 mt-1 flex h-10 items-center gap-2 rounded-xl bg-secondary px-3 focus-within:ring-2 focus-within:ring-ring">
         <Search class="size-4 shrink-0 text-muted-foreground" />
         <input v-model="query" type="search" class="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground md:text-[15px]" placeholder="ค้นชื่อหรือ ID" aria-label="ค้นในตู้รหัส" autocomplete="off">
       </label>
@@ -149,25 +149,25 @@ const field = 'h-12 w-full bg-transparent px-4 text-[16px] outline-none placehol
         <button
           v-for="e in shown" :key="e.id"
           class="mb-1 flex w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
-          :class="state.openId === e.id ? 'bg-primary text-primary-foreground' : 'hover:bg-secondary'"
+          :class="state.openId === e.id ? 'bg-accent' : 'hover:bg-secondary'"
           :aria-current="state.openId === e.id ? 'true' : undefined" @click="pick(e.id)"
         >
-          <span class="grid size-10 shrink-0 place-items-center rounded-[10px] bg-[#737379] text-[17px] font-semibold uppercase text-white" aria-hidden="true">{{ [...e.name][0] }}</span>
+          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/18 text-[17px] font-semibold uppercase text-link" aria-hidden="true">{{ [...e.name][0] }}</span>
           <span class="min-w-0 flex-1">
             <span class="block truncate text-[16px] font-semibold">{{ e.name }}</span>
-            <span class="block truncate text-[13px] leading-5" :class="state.openId === e.id ? 'text-primary-foreground/85' : 'text-muted-foreground'">{{ e.login || 'ไม่มี ID' }}</span>
+            <span class="block truncate text-[13px] leading-5 text-muted-foreground">{{ e.login || 'ไม่มี ID' }}</span>
           </span>
         </button>
-        <p v-if="!shown.length" class="px-3 py-10 text-center text-[15px] text-muted-foreground">{{ query ? 'ไม่เจอ ลองคำที่สั้นลง' : 'ตู้ยังว่าง กด + เพื่อเพิ่มรหัสแรก' }}</p>
+        <p v-if="!shown.length" class="px-3 py-10 text-center text-[15px] text-muted-foreground">{{ query ? 'ไม่เจอ ลองคำที่สั้นลง' : 'ตู้ยังว่าง กด "เพิ่มรหัส" เพื่อเริ่ม' }}</p>
       </div>
     </section>
 
-    <section class="flex min-w-0 flex-1 flex-col overflow-hidden rounded-[24px] bg-card" :class="!current && !editing && 'max-md:hidden'" aria-label="รายละเอียดรหัส">
-      <Button v-if="!editing" variant="ghost" class="m-1 w-fit rounded-full px-2 text-[16px] text-link md:hidden" @click="state.openId = null"><ChevronLeft class="size-6" />ตู้รหัส</Button>
+    <section class="flex min-w-0 flex-1 flex-col overflow-hidden panel" :class="!current && !editing && 'max-md:hidden'" aria-label="รายละเอียดรหัส">
+      <Button v-if="!editing" variant="ghost" class="m-1 w-fit rounded-xl px-2 text-[16px] text-link md:hidden" @click="state.openId = null"><ChevronLeft class="size-6" />ตู้รหัส</Button>
       <SecretForm v-if="editing" ref="form" :key="editing + (state.openId ?? '')" :value="editing === 'edit' ? current : undefined" @save="onSave" @cancel="editing = null" />
       <SecretDetail v-else-if="current" :key="current.id" :entry="current" @edit="editing = 'edit'" @remove="drop" />
       <div v-else class="grid flex-1 place-items-center p-8 text-center text-muted-foreground">
-        <div><KeyRound class="mx-auto mb-3 size-10" :stroke-width="1.6" /><p>เลือกรหัสทางซ้าย หรือเพิ่มใหม่</p></div>
+        <div><StashMark class="mx-auto mb-4 size-20" /><p>เลือกรหัสทางซ้าย หรือเพิ่มใหม่</p></div>
       </div>
     </section>
 

@@ -47,13 +47,13 @@ const field = 'h-12 w-full bg-transparent px-4 text-[16px] outline-none placehol
 
 <template>
   <div class="grid min-h-dvh place-items-center overflow-y-auto p-5">
-    <form v-if="phase !== 'loading'" class="w-full max-w-sm" @submit.prevent="go">
-      <StashMark class="mx-auto mb-5 grid! size-18" />
+    <form v-if="phase !== 'loading'" class="panel w-full max-w-md px-6 py-8 sm:px-8" @submit.prevent="go">
+      <StashMark class="mx-auto mb-5 grid! size-20" />
 
       <template v-if="phase === 'connect'">
         <h1 class="text-center text-[28px] font-bold">เชื่อมต่อ Stash</h1>
         <p class="mb-6 mt-1 text-center text-[15px] text-muted-foreground">ใส่รหัสลับจาก Google Sheet<br>ทำครั้งเดียวต่อเครื่อง</p>
-        <div class="divide-y overflow-hidden rounded-[14px] bg-card">
+        <div class="divide-y overflow-hidden rounded-2xl bg-secondary">
           <input v-model="secret" :class="field" type="password" placeholder="รหัสลับ" aria-label="รหัสลับ" autocomplete="off">
         </div>
       </template>
@@ -61,7 +61,7 @@ const field = 'h-12 w-full bg-transparent px-4 text-[16px] outline-none placehol
       <template v-else-if="phase === 'create'">
         <h1 class="text-center text-[28px] font-bold">ตั้งรหัส Stash</h1>
         <p class="mb-6 mt-1 text-center text-[15px] text-muted-foreground">ใช้ล็อกของทุกชิ้นก่อนออกจากเครื่อง<br>อย่างน้อย 12 ตัวอักษร ลืมแล้วเปิดของไม่ได้อีกเลย</p>
-        <div class="divide-y overflow-hidden rounded-[14px] bg-card">
+        <div class="divide-y overflow-hidden rounded-2xl bg-secondary">
           <div class="flex items-center pr-2">
             <input v-model="pass" :class="field" :type="show ? 'text' : 'password'" placeholder="รหัส Stash" aria-label="รหัส Stash" autocomplete="new-password">
             <Button type="button" variant="ghost" size="icon" :aria-label="show ? 'ซ่อนรหัส' : 'แสดงรหัส'" @click="show = !show"><EyeOff v-if="show" /><Eye v-else /></Button>
@@ -75,7 +75,7 @@ const field = 'h-12 w-full bg-transparent px-4 text-[16px] outline-none placehol
       <template v-else>
         <h1 class="text-center text-[28px] font-bold">ปลดล็อก</h1>
         <p class="mb-6 mt-1 text-center text-[15px] text-muted-foreground">ใส่รหัส Stash ที่ตั้งไว้ในเครื่องแรก</p>
-        <div class="overflow-hidden rounded-[14px] bg-card">
+        <div class="overflow-hidden rounded-2xl bg-secondary">
           <div class="flex items-center pr-2">
             <input v-model="pass" :class="field" :type="show ? 'text' : 'password'" placeholder="รหัส Stash" aria-label="รหัส Stash" autocomplete="current-password">
             <Button type="button" variant="ghost" size="icon" :aria-label="show ? 'ซ่อนรหัส' : 'แสดงรหัส'" @click="show = !show"><EyeOff v-if="show" /><Eye v-else /></Button>
