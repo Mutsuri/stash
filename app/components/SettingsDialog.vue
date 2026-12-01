@@ -81,13 +81,13 @@ const row = 'flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left text-
             </div>
           </form>
         </div>
-        <p class="px-4 pt-1.5 text-[13px] leading-5 text-muted-foreground">เครื่องใหม่ต้องใส่รหัส Stash ด้วย รหัสลับให้ส่งทางที่คุณไว้ใจเท่านั้น</p>
+        <p class="px-4 pt-1.5 text-[13px] leading-5 text-muted-foreground">เครื่องใหม่ต้องใส่รหัสพุดดิ้งด้วย รหัสลับให้ส่งทางที่คุณไว้ใจเท่านั้น</p>
       </div>
 
       <div class="overflow-hidden rounded-[14px] bg-secondary">
         <button v-if="!confirming" :class="[row, 'text-destructive']" @click="confirming = true"><LogOut class="size-5" />เลิกใช้บนเครื่องนี้</button>
         <div v-else class="p-4">
-          <p class="text-[15px] leading-6">ล้างข้อมูล Stash ออกจากเครื่องนี้ ของที่ซิงก์แล้วยังอยู่ในชีต</p>
+          <p class="text-[15px] leading-6">ล้างข้อมูลพุดดิ้งออกจากเครื่องนี้ ของที่ซิงก์แล้วยังอยู่ในชีต</p>
           <p v-if="sync.pending" class="mt-1 text-[15px] font-semibold text-destructive">มี {{ sync.pending }} รายการที่ยังไม่ได้ส่ง จะหายไป</p>
           <div class="mt-3 flex gap-2">
             <Button variant="secondary" class="flex-1 rounded-xl bg-card" @click="confirming = false">ยกเลิก</Button>

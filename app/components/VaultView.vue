@@ -109,7 +109,7 @@ const field = 'h-12 w-full bg-transparent px-4 text-[16px] outline-none placehol
       <h1 class="text-[26px] font-bold">{{ state.hasLock ? 'ใส่รหัสหลัก' : 'ตั้งรหัสหลัก' }}</h1>
       <p class="mb-6 mt-1 text-[15px] leading-6 text-muted-foreground">
         <template v-if="state.hasLock">ครั้งเดียวต่อเครื่อง แล้วเปิดตู้ได้เลย</template>
-        <template v-else>ใช้เปิดตู้นี้เท่านั้น อย่างน้อย {{ MIN }} ตัวอักษร<br>อย่าซ้ำกับรหัส Stash ลืมแล้วเปิดตู้ไม่ได้อีก</template>
+        <template v-else>ใช้เปิดตู้นี้เท่านั้น อย่างน้อย {{ MIN }} ตัวอักษร<br>อย่าซ้ำกับรหัสพุดดิ้ง ลืมแล้วเปิดตู้ไม่ได้อีก</template>
       </p>
       <div class="divide-y overflow-hidden rounded-[14px] bg-secondary text-left">
         <div class="flex items-center pr-2">

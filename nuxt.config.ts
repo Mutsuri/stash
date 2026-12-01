@@ -1,8 +1,11 @@
 // แอปทำงานในเครื่องทั้งหมด (ไม่มีเซิร์ฟเวอร์) เพื่อขึ้น GitHub Pages ได้
+import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import tailwindcss from '@tailwindcss/vite'
 
 const base = process.env.NUXT_APP_BASE_URL ?? '/'
+// ฝังไอคอนแท็บไว้ในหน้าเลย เบราว์เซอร์จะได้ไม่ใช้ไอคอนเก่าที่จำไว้
+const favicon = `data:image/png;base64,${readFileSync(new URL('./public/favicon.png', import.meta.url)).toString('base64')}`
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -20,12 +23,12 @@ export default defineNuxtConfig({
     baseURL: base,
     head: {
       htmlAttrs: { lang: 'th', class: 'dark' },
-      title: 'Stash',
+      title: 'พุดดิ้ง',
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#0f0f11' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
-        { name: 'apple-mobile-web-app-title', content: 'Stash' },
+        { name: 'apple-mobile-web-app-title', content: 'พุดดิ้ง' },
       ],
       script: [
         // ใส่โหมดสว่าง/มืดก่อนวาดหน้า กันจอกะพริบ (มืดเป็นค่าเริ่มต้น)
@@ -33,9 +36,9 @@ export default defineNuxtConfig({
       ],
       link: [
         // ไอคอนเปลี่ยนเมื่อไร เพิ่มเลข v เบราว์เซอร์จะได้ไม่ใช้ของเก่าที่จำไว้
-        { rel: 'manifest', href: `${base}manifest.webmanifest?v=2` },
+        { rel: 'manifest', href: `${base}manifest.webmanifest?v=3` },
         { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png?v=2` },
-        { rel: 'icon', type: 'image/png', href: `${base}favicon.png?v=2` },
+        { rel: 'icon', type: 'image/png', href: favicon },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap' },

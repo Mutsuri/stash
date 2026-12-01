@@ -26,7 +26,7 @@ const status = computed(() => sync.status === 'error' ? sync.error : sync.status
 <template>
   <nav class="panel hidden w-64 shrink-0 flex-col overflow-y-auto p-3 md:flex" aria-label="เมนูหลัก">
     <div class="flex items-center gap-3 px-2 pb-4 pt-2">
-      <StashMark class="size-10" /><span class="text-[22px] font-bold tracking-tight">Stash</span>
+      <StashMark class="size-10" /><span class="text-[22px] font-bold tracking-tight">พุดดิ้ง</span>
     </div>
 
     <button class="mb-4 flex h-11 shrink-0 items-center gap-2.5 rounded-xl border px-3 text-[15px] text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" @click="$emit('search')">

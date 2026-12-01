@@ -72,7 +72,7 @@ export function useVault() {
       phase.value = keyring ? 'unlock' : 'create'
     },
 
-    /** เครื่องแรก: ตั้งรหัส Stash */
+    /** เครื่องแรก: ตั้งรหัสพุดดิ้ง */
     async create(pass: string) {
       const made = await createKeyring(pass)
       const res = await call<{ keyring: Keyring }>(vaultConn(), 'init', { keyring: made.keyring })
@@ -91,7 +91,7 @@ export function useVault() {
       try {
         dek = await openKeyring(keyring!, pass)
       } catch {
-        throw new Error('รหัส Stash ไม่ถูกต้อง')
+        throw new Error('รหัสพุดดิ้งไม่ถูกต้อง')
       }
       await remember()
       await enter()
@@ -102,7 +102,7 @@ export function useVault() {
       phase.value = 'connect'
     },
 
-    /** ใช้เชื่อมเครื่องอื่น (ต้องใส่รหัส Stash อีกที) */
+    /** ใช้เชื่อมเครื่องอื่น (ต้องใส่รหัสพุดดิ้งอีกที) */
     secretText: () => vaultConn().secret,
 
     /** รหัสลับในชีตถูกเปลี่ยน: ตรวจรหัสใหม่ก่อนค่อยจำ ของที่รอส่งยังอยู่ครบ */
