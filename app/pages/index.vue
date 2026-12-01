@@ -202,9 +202,9 @@ function onDrop(e: DragEvent) {
           <div class="px-3 pb-2.5 md:hidden"><FilterBar v-model="filter" /></div>
         </header>
 
-          <div ref="content" class="mx-auto mt-auto w-full max-w-4xl pb-5 pt-2">
+          <div ref="content" class="mt-auto w-full px-1 pb-5 pt-2 md:px-2">
             <section v-for="d in days" :key="d.label" class="pb-1">
-              <h2 class="mt-5 flex justify-center"><span class="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">{{ d.label }}</span></h2>
+              <h2 class="mt-5 pl-16 md:pl-18"><span class="-ml-3 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">{{ d.label }}</span></h2>
               <FeedItem v-for="(x, i) in d.items" :key="x.id" :item="x" :first="startsGroup(d.items, i)" @view="viewing = $event" />
             </section>
             <div v-if="!days.length" class="px-6 py-16 text-center text-muted-foreground">

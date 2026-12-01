@@ -76,7 +76,7 @@ const embed = 'mt-1 flex w-full max-w-md items-center gap-3 rounded-2xl border b
             <time class="text-xs tabular-nums text-muted-foreground" :datetime="iso">{{ formatDay(item.at) }} {{ formatTime(item.at) }}</time>
           </p>
 
-          <p v-if="item.text && !bare" class="whitespace-pre-wrap break-words text-[16px] leading-6">
+          <p v-if="item.text && !bare" class="max-w-4xl whitespace-pre-wrap break-words text-[16px] leading-6">
             <template v-for="(part, i) in splitLinks(item.text)" :key="i">
               <a v-if="part.url" :href="part.text" target="_blank" rel="noopener noreferrer" class="text-link hover:underline">{{ part.text }}</a>
               <template v-else>{{ part.text }}</template>

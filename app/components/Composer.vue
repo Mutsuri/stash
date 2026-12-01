@@ -74,7 +74,7 @@ defineExpose({ addFiles })
 
 <template>
   <form class="panel shrink-0 p-1.5 transition-colors focus-within:border-muted-foreground/60" @submit.prevent="send">
-    <div class="mx-auto flex max-w-4xl items-end gap-1">
+    <div class="flex items-end gap-1">
       <button type="button" class="grid size-11 shrink-0 place-items-center rounded-2xl text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:opacity-60" aria-label="เลือกรูป" @click="picker?.click()"><ImagePlus class="size-5.5" /></button>
 
       <div class="min-w-0 flex-1">
