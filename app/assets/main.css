@@ -1,0 +1,145 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* สีตามระบบ iOS: พื้นแบบ grouped + ฟ้าระบบ */
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+  --background: #e8e8ee;
+  --foreground: #000;
+  --card: #fff;
+  --card-foreground: #000;
+  --popover: #fff;
+  --popover-foreground: #000;
+  --primary: #007aff;
+  --primary-foreground: #fff;
+  --secondary: #efeff4;
+  --secondary-foreground: #000;
+  --muted: #e5e5ea;
+  --muted-foreground: #66666b;
+  --accent: #e0e0e6;
+  --accent-foreground: #000;
+  --destructive: #e0281e;
+  --border: #d6d6db;
+  --input: #d1d1d6;
+  --ring: #007aff;
+  --sidebar: #fff;
+  --segment: #fff;
+  --link: #0066d6;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #000;
+  --foreground: #fff;
+  --card: #1c1c1e;
+  --card-foreground: #fff;
+  --popover: #2c2c2e;
+  --popover-foreground: #fff;
+  --primary: #0a84ff;
+  --secondary: #2c2c2e;
+  --secondary-foreground: #fff;
+  --muted: #2c2c2e;
+  --muted-foreground: #98989f;
+  --accent: #3a3a3c;
+  --accent-foreground: #fff;
+  --destructive: #ff453a;
+  --border: #38383a;
+  --input: #3a3a3c;
+  --ring: #0a84ff;
+  --sidebar: #1c1c1e;
+  --segment: #636366;
+  --link: #4aa3ff;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans Thai", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "IBM Plex Mono", Consolas, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-segment: var(--segment);
+  --color-link: var(--link);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html, body, #__nuxt { height: 100%; }
+  body { @apply bg-background text-foreground font-sans antialiased; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
+
+/* แถบโปร่งเบลอ */
+@utility bar {
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* เมนูและแผ่นของ shadcn ให้เป็นแบบ iOS */
+[data-slot="dropdown-menu-content"], [data-slot="context-menu-content"],
+[data-slot="dropdown-menu-sub-content"], [data-slot="context-menu-sub-content"] {
+  background: color-mix(in srgb, var(--popover) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(30px);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  border-radius: 14px;
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+  padding: 5px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.22);
+}
+[data-slot="dropdown-menu-item"], [data-slot="context-menu-item"],
+[data-slot="dropdown-menu-sub-trigger"], [data-slot="context-menu-sub-trigger"] {
+  min-height: 40px;
+  border-radius: 10px;
+  padding-inline: 12px;
+  font-size: 15px;
+  gap: 12px;
+}
+[data-slot="dialog-content"] { border-radius: 22px; }
+[data-slot="sheet-content"] > button:last-child {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  top: 14px;
+  border-radius: 999px;
+  opacity: 1;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bar { background: var(--card); }
+  [data-slot$="menu-content"], [data-slot$="sub-content"] { background: var(--popover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* แถบเลื่อนบาง เว้นจากมุมโค้งของการ์ด */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { margin-block: 20px; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 99px; background: var(--border) content-box; }
+::-webkit-scrollbar-button { display: none; }
