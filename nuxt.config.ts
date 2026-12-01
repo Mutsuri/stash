@@ -32,9 +32,10 @@ export default defineNuxtConfig({
         { innerHTML: `try{if(localStorage.getItem('stash.theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}` },
       ],
       link: [
-        { rel: 'manifest', href: `${base}manifest.webmanifest` },
-        { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` },
-        { rel: 'icon', type: 'image/png', href: `${base}favicon.png` },
+        // ไอคอนเปลี่ยนเมื่อไร เพิ่มเลข v เบราว์เซอร์จะได้ไม่ใช้ของเก่าที่จำไว้
+        { rel: 'manifest', href: `${base}manifest.webmanifest?v=2` },
+        { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png?v=2` },
+        { rel: 'icon', type: 'image/png', href: `${base}favicon.png?v=2` },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap' },
