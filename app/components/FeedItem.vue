@@ -120,7 +120,7 @@ const embed = 'mt-1 flex w-full max-w-md items-center gap-3 rounded-2xl border b
             <time class="text-xs tabular-nums text-muted-foreground" :datetime="iso">{{ formatDay(item.at) }} {{ formatTime(item.at) }}</time>
           </p>
 
-          <form v-if="editing" class="mt-1 max-w-4xl" @submit.prevent="saveEdit">
+          <form v-if="editing" class="mt-1 w-full" @submit.prevent="saveEdit">
             <textarea
               ref="editor" v-model="draft" rows="1"
               class="field-sizing-content max-h-80 min-h-11 w-full resize-none rounded-xl border bg-secondary px-3 py-2.5 text-[16px] leading-6 outline-none focus-visible:border-ring"
@@ -164,7 +164,7 @@ const embed = 'mt-1 flex w-full max-w-md items-center gap-3 rounded-2xl border b
         <Pin v-if="item.pinned" class="absolute right-4 top-2 size-3.5 fill-current text-link group-hover:opacity-0 max-md:right-11" aria-label="ปักหมุดแล้ว" />
 
         <!-- แถบปุ่มลัด ลอยเหนือมุมขวาของแถวตอนชี้ -->
-        <div class="absolute right-2 top-0 z-[1] flex rounded-xl p-0.5 md:-top-4 md:right-4 md:border md:bg-popover md:opacity-0 md:shadow-md md:group-hover:opacity-100 md:group-has-focus-visible:opacity-100 md:group-has-data-[state=open]:opacity-100">
+        <div v-if="!editing" class="absolute right-2 top-0 z-[1] flex rounded-xl p-0.5 md:-top-4 md:right-4 md:border md:bg-popover md:opacity-0 md:shadow-md md:group-hover:opacity-100 md:group-has-focus-visible:opacity-100 md:group-has-data-[state=open]:opacity-100">
           <button :class="[act, 'max-md:hidden']" :aria-label="item.pinned ? 'เลิกปัก' : 'ปักหมุด'" @click="togglePin(item.id)"><component :is="item.pinned ? PinOff : Pin" class="size-4" /></button>
           <button :class="[act, 'max-md:hidden']" aria-label="แก้ไข" @click="startEdit"><Pencil class="size-4" /></button>
           <a v-if="url" :class="[act, 'max-md:hidden']" :href="url.href" target="_blank" rel="noopener noreferrer" aria-label="เปิดลิงก์"><ExternalLink class="size-4" /></a>
