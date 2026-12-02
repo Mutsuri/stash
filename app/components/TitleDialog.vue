@@ -27,7 +27,7 @@ const preview = ref('')
 
 const blank = (): TitleInput & { th: string; jp: string } => ({ name: '', th: '', jp: '', aliases: [], cats: props.cat ? [props.cat] : [], link: '', note: '' })
 const draft = reactive<TitleInput & { th: string; jp: string }>(props.title
-  ? { name: props.title.name, ...namesOf(props.title), aliases: [...props.title.aliases], anilistId: props.title.anilistId, coverUrl: props.title.coverUrl, cover: props.title.cover, info: props.title.info, cats: [...props.title.cats], link: props.title.link, note: props.title.note }
+  ? { name: props.title.name, ...namesOf(props.title), aliases: [...props.title.aliases], anilistId: props.title.anilistId, coverUrl: props.title.coverUrl, cover: props.title.cover, info: props.title.info, start: props.title.start, cats: [...props.title.cats], link: props.title.link, note: props.title.note }
   : blank())
 const shownName = computed(() => headline(draft))
 const cats = computed(() => catsOf(props.shelf))
@@ -78,11 +78,11 @@ onBeforeUnmount(() => {
 })
 
 function choose(f: Found) {
-  Object.assign(draft, blank(), { th: f.th, jp: f.jp, aliases: f.aliases, anilistId: f.anilistId, coverUrl: f.cover, info: f.info })
+  Object.assign(draft, blank(), { th: f.th, jp: f.jp, aliases: f.aliases, anilistId: f.anilistId, coverUrl: f.cover, info: f.info, start: f.start })
   step.value = 'form'
 }
 function manual() {
-  Object.assign(draft, blank(), { ...splitName(query.value), anilistId: undefined, coverUrl: undefined, info: undefined })
+  Object.assign(draft, blank(), { ...splitName(query.value), anilistId: undefined, coverUrl: undefined, info: undefined, start: undefined })
   step.value = 'form'
 }
 function toggleCat(id: string) {

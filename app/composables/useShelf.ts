@@ -1,5 +1,6 @@
 // ชั้นเก็บเรื่อง: ปก ชื่อ และหมวดหมู่ที่ตั้งเอง
 import { namesOf } from '@/lib/titles'
+import { fetchStarts } from '@/lib/anilist'
 import type { StashImage } from '@/composables/useStash'
 
 export type Shelf = 'books' | 'anime'
@@ -18,6 +19,8 @@ interface TitleBody {
   /** ปกที่ใส่เอง (เข้ารหัส) ใช้ก่อนปกจาก AniList */
   cover?: StashImage
   info?: string
+  /** วันเริ่มฉาย/ตีพิมพ์ ปปปปดดวว จาก AniList (0 = ไม่รู้) */
+  start?: number
   cats: string[]
   link: string
   note: string
@@ -39,6 +42,7 @@ interface CatBody {
 export type Cat = CatBody & { id: string }
 
 const TRASH_MS = 30 * 24 * 60 * 60_000
+let filling = false
 
 const state = reactive({
   titles: [] as Title[],
@@ -121,6 +125,19 @@ export function useShelf() {
       const old = filesOf(x)
       await saveTitle({ ...x, ...input, updatedAt: later(x.updatedAt) })
       useFiles().dropUnused(old).catch(console.error)
+    },
+    /** เติมวันเริ่มให้เรื่องเก่าที่มาจาก AniList ทำครั้งเดียวต่อการเปิดแอป */
+    async fillStarts() {
+      if (filling) return
+      filling = true
+      const need = state.titles.filter((t) => t.anilistId !== undefined && t.start === undefined && !t.deletedAt)
+      if (!need.length) return
+      const starts = await fetchStarts([...new Set(need.map((t) => t.anilistId!))])
+      for (const t of need) {
+        const cur = state.titles.find((x) => x.id === t.id)
+        if (!cur || cur.start !== undefined) continue
+        await saveTitle({ ...cur, start: starts.get(cur.anilistId!) ?? 0, updatedAt: later(cur.updatedAt) })
+      }
     },
     async remove(id: string) {
       const x = state.titles.find((t) => t.id === id)

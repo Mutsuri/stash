@@ -205,8 +205,8 @@ function onDrop(e: DragEvent) {
         </header>
 
           <div ref="content" class="mt-auto w-full px-1 pb-5 pt-2 md:px-2">
-            <section v-for="d in days" :key="d.label" class="pb-1">
-              <h2 class="mt-5 pl-16 md:pl-18"><span class="-ml-3 inline-block rounded-full bg-secondary px-3 py-1 text-xs font-medium text-muted-foreground">{{ d.label }}</span></h2>
+            <section v-for="d in days" :key="d.label" class="pb-1 pt-3">
+              <h2 class="sr-only">{{ d.label }}</h2>
               <FeedItem v-for="(x, i) in d.items" :key="x.id" :item="x" :first="startsGroup(d.items, i)" @view="viewing = $event" />
             </section>
             <div v-if="!days.length" class="px-6 py-16 text-center text-muted-foreground">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowDownAZ, Check, Clock, Ellipsis, Pencil, Plus, Search, Settings, Tags, Trash2 } from '@lucide/vue'
+import { ExternalLink, CalendarDays, ArrowDownAZ, Check, Clock, Ellipsis, Pencil, Plus, Search, Settings, Tags, Trash2 } from '@lucide/vue'
 import CoverImg from '@/components/CoverImg.vue'
 import TitleDialog from '@/components/TitleDialog.vue'
 import { namesOf } from '@/lib/titles'
@@ -7,13 +7,32 @@ import { useShelf, type Cat, type Shelf } from '@/composables/useShelf'
 
 const props = defineProps<{ shelf: Shelf; name: string }>()
 const emit = defineEmits<{ settings: [] }>()
-const { state, titlesOf, catsOf, find, renameCat, removeCat, restoreCat, addCat } = useShelf()
+const shelfStore = useShelf()
+const { state, titlesOf, catsOf, find, renameCat, removeCat, restoreCat, addCat } = shelfStore
 const { show } = useToast()
 
 const NONE = '-'
 const query = ref('')
 const cat = ref<string | null>(null)
-const sort = ref<'new' | 'name'>('new')
+const sort = ref<'year' | 'added' | 'name'>('year')
+/** ใช้วันเริ่มจาก AniList ถ้ายังไม่มีใช้ปีจาก "ทีวี · 2026" (ไว้ท้ายปี) ไม่มีปีไปอยู่ท้ายสุด */
+function whenOf(t: { info?: string; start?: number }) {
+  if (t.start) return t.start
+  const y = t.info?.match(/\b(19|20)\d{2}\b/)?.[0]
+  return y ? Number(y) * 10000 + 1332 : Infinity
+}
+onMounted(() => shelfStore.fillStarts().catch(console.error))
+/** ลิงก์ไปอ่าน/ดู เปิดได้เฉพาะ http(s) */
+function hrefOf(raw: string) {
+  const v = raw.trim()
+  if (!v) return null
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`)
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null
+  } catch {
+    return null
+  }
+}
 const adding = ref<{ start?: string } | null>(null)
 const managing = ref(false)
 const renaming = ref<string | null>(null)
@@ -29,7 +48,14 @@ const shown = computed(() => {
   const q = query.value.trim().toLowerCase()
   let list = cat.value === NONE ? bare.value : cat.value ? all.value.filter((t) => t.cats.includes(cat.value!)) : all.value
   if (q) list = list.filter((t) => [t.name, t.jp ?? '', ...t.aliases, t.note].join('\n').toLowerCase().includes(q))
-  return [...list].sort((a, b) => (sort.value === 'name' ? a.name.localeCompare(b.name, 'th') : b.createdAt - a.createdAt))
+  return [...list].sort((a, b) => {
+    if (sort.value === 'name') return a.name.localeCompare(b.name, 'th')
+    if (sort.value === 'year') {
+      const d = whenOf(a) - whenOf(b)
+      if (d && !Number.isNaN(d)) return d
+    }
+    return a.createdAt - b.createdAt
+  })
 })
 const current = computed(() => {
   const t = find(state.openId)
@@ -79,7 +105,8 @@ const chip = 'h-9 shrink-0 rounded-xl px-3.5 text-[14px] font-medium outline-non
         <DropdownMenu>
           <DropdownMenuTrigger as-child><Button variant="ghost" size="icon-lg" class="rounded-xl text-muted-foreground" aria-label="ตัวเลือกของชั้น"><Ellipsis class="size-5.5" /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" class="w-56">
-            <DropdownMenuItem @select="sort = 'new'"><Clock />เพิ่มล่าสุดก่อน<Check v-if="sort === 'new'" class="ml-auto text-link" /></DropdownMenuItem>
+            <DropdownMenuItem @select="sort = 'year'"><CalendarDays />ตามปีที่ออก<Check v-if="sort === 'year'" class="ml-auto text-link" /></DropdownMenuItem>
+            <DropdownMenuItem @select="sort = 'added'"><Clock />ตามลำดับที่เพิ่ม<Check v-if="sort === 'added'" class="ml-auto text-link" /></DropdownMenuItem>
             <DropdownMenuItem @select="sort = 'name'"><ArrowDownAZ />เรียงตามชื่อ<Check v-if="sort === 'name'" class="ml-auto text-link" /></DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem @select="managing = true"><Tags />จัดการหมวดหมู่</DropdownMenuItem>
@@ -102,12 +129,17 @@ const chip = 'h-9 shrink-0 rounded-xl px-3.5 text-[14px] font-medium outline-non
 
     <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-6 md:px-6">
       <ul v-if="shown.length" class="grid grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] md:gap-x-5">
-        <li v-for="t in shown" :key="t.id">
+        <li v-for="t in shown" :key="t.id" class="relative">
           <button class="group block w-full rounded-[12px] text-left outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:opacity-70" @click="state.openId = t.id">
             <CoverImg :name="namesOf(t).th || t.name" :url="t.coverUrl" :image="t.cover" class="transition-transform duration-200 group-hover:-translate-y-1" />
             <span class="mt-2 line-clamp-2 text-[14px] font-medium leading-5 md:text-[15px]" :title="namesOf(t).th || namesOf(t).jp">{{ namesOf(t).th || namesOf(t).jp }}</span>
             <span v-if="namesOf(t).th && namesOf(t).jp" class="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground" :title="namesOf(t).jp">{{ namesOf(t).jp }}</span>
           </button>
+          <a
+            v-if="hrefOf(t.link)" :href="hrefOf(t.link)!" target="_blank" rel="noopener noreferrer"
+            class="absolute right-2 top-2 flex h-8 items-center gap-1 rounded-full bg-primary px-3 text-[13px] font-semibold text-primary-foreground shadow-md outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring active:scale-95"
+            :aria-label="`${shelf === 'books' ? 'อ่าน' : 'ดู'} ${namesOf(t).th || t.name}`"
+          ><ExternalLink class="size-3.5" />{{ shelf === 'books' ? 'อ่าน' : 'ดู' }}</a>
         </li>
       </ul>
       <div v-else class="grid h-full place-items-center p-8 text-center text-muted-foreground">
