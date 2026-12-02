@@ -16,19 +16,7 @@ const shelf = useShelf()
 
 const iso = computed(() => new Date(props.item.at).toISOString())
 const url = computed(() => (props.item.kind === 'link' ? firstUrl(props.item.text) : null))
-const host = computed(() => url.value?.hostname.replace(/^www\./, '') ?? '')
-/** ทั้งข้อความมีแต่ลิงก์ โชว์การ์ดอย่างเดียวพอ */
-const bare = computed(() => Boolean(url.value) && splitLinks(props.item.text.trim()).length === 1)
-/** ส่วนท้ายของลิงก์ ไม่โชว์ถ้าเป็นหน้าแรกของเว็บ */
-const path = computed(() => (url.value ? decode(url.value.pathname + url.value.search).replace(/^\/$/, '') : ''))
 
-function decode(s: string) {
-  try {
-    return decodeURI(s)
-  } catch {
-    return s
-  }
-}
 // แก้ข้อความในแถว: Enter บันทึก Shift+Enter ขึ้นบรรทัด Esc ยกเลิก
 const editing = computed(() => state.editing === props.item.id)
 const draft = ref('')
@@ -128,7 +116,6 @@ function moveTo(room: string) {
   show(`ย้ายไป ${roomName(room)}`, { label: 'เลิกทำ', run: () => move(id, from) })
 }
 const act = 'grid size-8 place-items-center rounded-[10px] text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
-const embed = 'mt-1 flex w-full max-w-md items-center gap-3 rounded-2xl border bg-secondary px-4 py-3 text-left outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring active:opacity-60'
 </script>
 
 <template>
@@ -164,21 +151,13 @@ const embed = 'mt-1 flex w-full max-w-md items-center gap-3 rounded-2xl border b
               <Button type="submit" size="sm" class="rounded-xl" :disabled="saving"><Check />บันทึก</Button>
             </div>
           </form>
-          <p v-else-if="item.text && !bare" class="max-w-4xl whitespace-pre-wrap break-words text-[16px] leading-6">
+          <p v-else-if="item.text" class="max-w-4xl whitespace-pre-wrap break-words text-[16px] leading-6">
             <template v-for="(part, i) in splitLinks(item.text)" :key="i">
               <a v-if="part.url" :href="part.text" target="_blank" rel="noopener noreferrer" class="text-link hover:underline">{{ part.text }}</a>
               <template v-else>{{ part.text }}</template>
             </template>
             <span v-if="item.editedAt" class="ml-1.5 whitespace-nowrap text-xs text-muted-foreground" :title="`แก้เมื่อ ${formatDay(item.editedAt)} ${formatTime(item.editedAt)}`">(แก้ไขแล้ว)</span>
           </p>
-
-          <a v-if="url && !editing" :href="url.href" target="_blank" rel="noopener noreferrer" :class="[embed, 'hover:bg-accent']">
-            <span class="min-w-0 flex-1">
-              <span class="block truncate text-[13px] leading-5 text-muted-foreground">{{ host }}</span>
-              <span class="block truncate text-[16px] font-semibold leading-6 text-link">{{ path || host }}<span v-if="bare && item.editedAt" class="ml-1.5 text-xs font-normal text-muted-foreground">(แก้ไขแล้ว)</span></span>
-            </span>
-            <ExternalLink class="size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          </a>
 
           <div v-if="item.images?.length" class="mt-1 grid gap-1" :class="item.images.length > 1 ? 'max-w-lg grid-cols-2' : 'w-fit max-w-full'">
             <button
