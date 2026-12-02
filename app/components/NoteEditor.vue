@@ -122,7 +122,7 @@ function togglePin() {
 function drop() {
   const id = props.note.id
   remove(id)
-  show('ลบโน๊ตแล้ว', { label: 'เลิกทำ', run: () => {
+  show('ย้ายโน๊ตไปถังขยะแล้ว', { label: 'เลิกทำ', run: () => {
     restore(id)
     open(id)
   } })

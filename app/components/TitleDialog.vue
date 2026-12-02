@@ -139,7 +139,7 @@ async function del() {
   const id = props.title.id
   await remove(id)
   emit('close')
-  show('เอาออกจากชั้นแล้ว', { label: 'เลิกทำ', run: () => restore(id) })
+  show('ย้ายไปถังขยะแล้ว', { label: 'เลิกทำ', run: () => restore(id) })
 }
 const owned = (f: Found) => state.titles.some((x) => x.shelf === props.shelf && !x.deletedAt && x.anilistId === f.anilistId)
 const label = 'block px-4 pt-2.5 text-[13px] leading-5 text-muted-foreground'

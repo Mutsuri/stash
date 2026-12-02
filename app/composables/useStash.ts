@@ -22,6 +22,8 @@ interface MsgBody {
   images?: StashImage[]
   at: number
   pinned: boolean
+  /** แก้ข้อความล่าสุดเมื่อ */
+  editedAt?: number
   updatedAt: number
   deletedAt?: number
 }
@@ -44,10 +46,12 @@ export function matches(x: StashItem, f: Filter): boolean {
 }
 
 export const INBOX = 'inbox'
-export type View = 'chat' | 'notes' | 'books' | 'anime' | 'vault'
+export type View = 'chat' | 'notes' | 'books' | 'anime' | 'vault' | 'trash'
 
 const DAY = 24 * 60 * 60_000
-const TRASH_DAYS = 30
+export const TRASH_DAYS = 30
+/** เหลืออีกกี่วันก่อนลบทิ้งเอง */
+export const daysLeft = (deletedAt: number) => Math.max(0, Math.ceil((deletedAt + TRASH_DAYS * DAY - Date.now()) / DAY))
 
 const state = reactive({
   view: 'chat' as View,
@@ -56,6 +60,8 @@ const state = reactive({
     { id: INBOX, name: 'ฝากไว้' },
   ] as Room[],
   items: [] as StashItem[],
+  /** รายการที่กำลังแก้ข้อความ */
+  editing: null as string | null,
 })
 const live = computed(() => state.items.filter((x) => !x.deletedAt))
 
@@ -107,13 +113,14 @@ async function save(x: StashItem) {
 }
 
 export function useStash() {
-  return {
+  const api = {
     state,
     live,
     currentRoom: computed(() => state.rooms.find((r) => r.id === state.room)!),
     roomName: (id: string) => state.rooms.find((r) => r.id === id)?.name ?? '',
     countOf: (id: string) => live.value.filter((x) => x.room === id).length,
     roomItems: computed(() => live.value.filter((x) => x.room === state.room).sort((a, b) => a.at - b.at)),
+    trash: computed(() => state.items.filter((x) => x.deletedAt)),
     pins: computed(() => live.value.filter((x) => x.pinned).sort((a, b) => b.at - a.at)),
 
     /** ต่อกับตัวซิงก์ */
@@ -155,6 +162,24 @@ export function useStash() {
         throw err
       }
     },
+    /** แก้ข้อความ รายการที่ไม่มีรูปต้องมีข้อความเหลือ */
+    async edit(id: string, text: string) {
+      const x = find(id)
+      if (!x) return
+      text = text.trim()
+      if (text === x.text) return
+      if (!text && !x.images?.length) throw new Error('ข้อความว่างไม่ได้ ถ้าไม่ใช้แล้วให้ลบแทน')
+      const before = { text: x.text, kind: x.kind, editedAt: x.editedAt }
+      x.text = text
+      if (!x.images?.length) x.kind = URL_RE.test(text) ? 'link' : 'text'
+      x.editedAt = Date.now()
+      try {
+        await save(x)
+      } catch (err) {
+        Object.assign(x, before)
+        throw err
+      }
+    },
     async togglePin(id: string) {
       const x = find(id)
       if (!x) return
@@ -180,14 +205,18 @@ export function useStash() {
       x.deletedAt = undefined
       await save(x)
     },
-    /** ลบถาวรของในถังขยะที่เกิน 30 วัน */
-    async purgeOld() {
-      const old = state.items.filter((x) => x.deletedAt && x.deletedAt < Date.now() - TRASH_DAYS * DAY)
+    /** ลบถาวร */
+    async destroy(ids: string[]) {
+      const old = state.items.filter((x) => ids.includes(x.id))
       if (!old.length) return
-      const ids = old.map((x) => x.id)
       await useSync().purge(ids)
       state.items = state.items.filter((x) => !ids.includes(x.id))
       await useFiles().dropUnused(old.flatMap(filesOf))
     },
+    /** ลบถาวรของในถังขยะที่เกิน 30 วัน */
+    async purgeOld() {
+      await api.destroy(state.items.filter((x) => x.deletedAt && x.deletedAt < Date.now() - TRASH_DAYS * DAY).map((x) => x.id))
+    },
   }
+  return api
 }

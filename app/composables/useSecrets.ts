@@ -10,6 +10,8 @@ export interface Secret {
   note: string
 }
 export type Entry = Secret & { id: string; updatedAt: number }
+/** รหัสในถังขยะ เห็นแค่ชื่อ และเห็นเมื่อเปิดตู้แล้วเท่านั้น */
+export interface TrashedSecret { id: string; name: string; deletedAt: number }
 
 interface LockBody {
   t: 'lock'
@@ -32,6 +34,7 @@ const state = reactive({
   hasLock: false,
   open: false,
   entries: [] as Entry[],
+  trash: [] as TrashedSecret[],
   openId: null as string | null,
 })
 let lockBody: LockBody | null = null
@@ -42,6 +45,7 @@ function close() {
   key = null
   state.open = false
   state.entries = []
+  state.trash = []
   state.openId = null
 }
 
@@ -53,8 +57,20 @@ async function decrypt(id: string) {
   if (b.deletedAt) {
     if (i >= 0) state.entries.splice(i, 1)
     if (state.openId === id) state.openId = null
+    try {
+      const s = await openText<Secret>(k, `secret:${id}`, b.box)
+      if (key !== k || boxes.get(id) !== b) return
+      const t = state.trash.findIndex((x) => x.id === id)
+      const next = { id, name: s.name, deletedAt: b.deletedAt }
+      if (t < 0) state.trash.push(next)
+      else state.trash[t] = next
+    } catch (err) {
+      console.error('เปิดรหัสไม่ได้', id, err)
+    }
     return
   }
+  const t = state.trash.findIndex((x) => x.id === id)
+  if (t >= 0) state.trash.splice(t, 1)
   try {
     const s = await openText<Secret>(k, `secret:${id}`, b.box)
     // ระหว่างถอดรหัสกุญแจอาจเปลี่ยน หรือมีรุ่นใหม่กว่ามาแทน
@@ -84,7 +100,7 @@ async function store(id: string, body: SecretBody) {
 const stamp = (old?: number) => Math.max(Date.now(), (old ?? 0) + 1)
 
 export function useSecrets() {
-  return {
+  const api = {
     state,
     entries: computed(() => [...state.entries].sort((a, b) => a.name.localeCompare(b.name, 'th'))),
     current: computed(() => state.entries.find((x) => x.id === state.openId)),
@@ -120,6 +136,7 @@ export function useSecrets() {
           boxes.delete(id)
           const i = state.entries.findIndex((x) => x.id === id)
           if (i >= 0) state.entries.splice(i, 1)
+          state.trash = state.trash.filter((x) => x.id !== id)
         },
       })
     },
@@ -187,11 +204,19 @@ export function useSecrets() {
       const b = boxes.get(id)
       if (b) await store(id, { t: 'secret', kid: b.kid, box: b.box, updatedAt: stamp(b.updatedAt) })
     },
-    async purgeOld() {
-      const ids = [...boxes].filter(([, b]) => b.deletedAt && b.deletedAt < Date.now() - TRASH_MS).map(([id]) => id)
+    /** รหัสทุกตัวในถังขยะ รวมที่ยังไม่ได้เปิดตู้ */
+    trashIds: () => [...boxes].filter(([, b]) => b.deletedAt).map(([id]) => id),
+    /** ลบถาวร */
+    async destroy(ids: string[]) {
+      ids = ids.filter((id) => boxes.has(id))
       if (!ids.length) return
       await useSync().purge(ids)
       ids.forEach((id) => boxes.delete(id))
+      state.trash = state.trash.filter((x) => !ids.includes(x.id))
+    },
+    async purgeOld() {
+      await api.destroy([...boxes].filter(([, b]) => b.deletedAt && b.deletedAt < Date.now() - TRASH_MS).map(([id]) => id))
     },
   }
+  return api
 }

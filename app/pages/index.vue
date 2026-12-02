@@ -5,6 +5,7 @@ import ShelfView from '@/components/ShelfView.vue'
 import { shrink } from '@/composables/useImages'
 import { useShelf, type Title } from '@/composables/useShelf'
 import VaultView from '@/components/VaultView.vue'
+import TrashView from '@/components/TrashView.vue'
 import { useSecrets } from '@/composables/useSecrets'
 import NotesView from '@/components/NotesView.vue'
 import { useNotes } from '@/composables/useNotes'
@@ -154,6 +155,7 @@ function onDrop(e: DragEvent) {
 
     <NotesView v-if="state.view === 'notes'" @view="viewing = $event" @settings="settingsOpen = true" />
     <VaultView v-else-if="state.view === 'vault'" @settings="settingsOpen = true" />
+    <TrashView v-else-if="state.view === 'trash'" @view="viewing = $event" @settings="settingsOpen = true" />
     <ShelfView v-else-if="shelfView" :key="shelfView" :shelf="shelfView" :name="shelves[shelfView]" @settings="settingsOpen = true" />
     <main
       v-else

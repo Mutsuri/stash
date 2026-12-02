@@ -73,10 +73,11 @@ async function saveCat(x: Cat) {
 }
 
 export function useShelf() {
-  return {
+  const api = {
     state,
     titlesOf: (shelf: Shelf) => state.titles.filter((x) => x.shelf === shelf && !x.deletedAt),
     catsOf: (shelf: Shelf) => state.cats.filter((x) => x.shelf === shelf && !x.deletedAt).sort((a, b) => a.createdAt - b.createdAt),
+    trash: computed(() => state.titles.filter((x) => x.deletedAt)),
     find: (id: string | null) => state.titles.find((x) => x.id === id && !x.deletedAt),
 
     attach() {
@@ -154,16 +155,20 @@ export function useShelf() {
       if (x) await saveCat({ ...x, deletedAt: undefined, updatedAt: later(x.updatedAt) })
     },
 
-    async purgeOld() {
-      const old = (x: { deletedAt?: number }) => Boolean(x.deletedAt && x.deletedAt < Date.now() - TRASH_MS)
-      const titles = state.titles.filter(old)
-      const ids = [...titles.map((x) => x.id), ...state.cats.filter(old).map((x) => x.id)]
-      if (!ids.length) return
+    /** ลบถาวร (เรื่องหรือหมวด) */
+    async destroy(ids: string[]) {
+      const titles = state.titles.filter((x) => ids.includes(x.id))
+      if (!titles.length && !state.cats.some((x) => ids.includes(x.id))) return
       await useSync().purge(ids)
       const files = titles.flatMap(filesOf)
       state.titles = state.titles.filter((x) => !ids.includes(x.id))
       state.cats = state.cats.filter((x) => !ids.includes(x.id))
       await useFiles().dropUnused(files)
     },
+    async purgeOld() {
+      const old = (x: { id: string; deletedAt?: number }) => Boolean(x.deletedAt && x.deletedAt < Date.now() - TRASH_MS)
+      await api.destroy([...state.titles, ...state.cats].filter(old).map((x) => x.id))
+    },
   }
+  return api
 }

@@ -96,7 +96,7 @@ async function drop() {
   if (!id) return
   editing.value = null
   await remove(id)
-  show('ลบแล้ว', { label: 'เลิกทำ', run: () => restore(id) })
+  show('ย้ายไปถังขยะแล้ว', { label: 'เลิกทำ', run: () => restore(id) })
 }
 const field = 'h-12 w-full bg-transparent px-4 text-[16px] outline-none placeholder:text-muted-foreground'
 </script>

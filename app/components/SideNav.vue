@@ -6,6 +6,7 @@ import type { View } from '@/composables/useStash'
 
 defineEmits<{ search: []; settings: [] }>()
 const { state, openRoom, countOf } = useStash()
+const trashCount = useTrashCount()
 const { dark, toggle } = useTheme()
 const { sync } = useSync()
 
@@ -14,11 +15,12 @@ const pages: { id: View; name: string }[] = [
   { id: 'books', name: 'ชั้นหนังสือ' },
   { id: 'anime', name: 'ชั้นอนิเมะ' },
   { id: 'vault', name: 'ตู้รหัส' },
+  { id: 'trash', name: 'ถังขยะ' },
 ]
 const profile = useProfile()
 const links = computed(() => [
   ...state.rooms.map((r) => ({ id: r.id, name: r.name, count: countOf(r.id), active: state.view === 'chat' && state.room === r.id, go: () => openRoom(r.id) })),
-  ...pages.map((p) => ({ ...p, count: 0, active: state.view === p.id, go: () => { state.view = p.id } })),
+  ...pages.map((p) => ({ ...p, count: p.id === 'trash' ? trashCount.value : 0, active: state.view === p.id, go: () => { state.view = p.id } })),
 ])
 const status = computed(() => sync.status === 'error' ? sync.error : sync.status === 'syncing' ? 'กำลังซิงก์' : sync.pending ? `รอส่ง ${sync.pending} รายการ` : 'ซิงก์แล้ว')
 </script>

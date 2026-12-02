@@ -91,9 +91,10 @@ export function useNotes() {
     return id
   }
 
-  return {
+  const api = {
     state,
     notes: computed(() => state.notes.filter((x) => !x.deletedAt).sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt)),
+    trash: computed(() => state.notes.filter((x) => x.deletedAt)),
     current: computed(() => {
       const x = find(state.openId)
       return x && !x.deletedAt ? x : undefined
@@ -149,14 +150,25 @@ export function useNotes() {
       state.saving[id] = true
       flush(id)
     },
-    async purgeOld() {
-      const old = state.notes.filter((x) => x.deletedAt && x.deletedAt < Date.now() - TRASH_MS)
+    /** ลบถาวร */
+    async destroy(ids: string[]) {
+      const old = state.notes.filter((x) => ids.includes(x.id))
       if (!old.length) return
-      const ids = old.map((x) => x.id)
+      for (const id of ids) {
+        clearTimeout(timers.get(id))
+        timers.delete(id)
+        delete state.saving[id]
+        delete state.errors[id]
+        if (state.openId === id) state.openId = null
+      }
       await useSync().purge(ids)
       const files = old.flatMap(filesOf)
       state.notes = state.notes.filter((x) => !ids.includes(x.id))
       await useFiles().dropUnused(files)
     },
+    async purgeOld() {
+      await api.destroy(state.notes.filter((x) => x.deletedAt && x.deletedAt < Date.now() - TRASH_MS).map((x) => x.id))
+    },
   }
+  return api
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, KeyRound, LogOut, RefreshCw } from '@lucide/vue'
+import { ChevronRight, Copy, KeyRound, LogOut, RefreshCw, Trash2 } from '@lucide/vue'
 import Avatar from '@/components/Avatar.vue'
 import { useProfile } from '@/composables/useProfile'
 import { formatDay, formatTime } from '@/composables/useStash'
@@ -9,6 +9,12 @@ const { sync, syncNow } = useSync()
 const { secretText, changeSecret, disconnect } = useVault()
 const { copy, show } = useToast()
 const profile = useProfile()
+const stash = useStash()
+const trashCount = useTrashCount()
+function openTrash() {
+  open.value = false
+  stash.state.view = 'trash'
+}
 function editProfile() {
   open.value = false
   profile.state.editing = true
@@ -64,6 +70,12 @@ const row = 'flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-left text-
           <RefreshCw class="size-5 text-muted-foreground" :class="sync.status === 'syncing' && 'animate-spin'" />
           <span class="flex-1">ซิงก์ตอนนี้<span class="block text-[13px]" :class="sync.status === 'error' ? 'text-destructive' : 'text-muted-foreground'">{{ status }}</span></span>
           <span v-if="sync.pending" class="text-[13px] text-muted-foreground">รอส่ง {{ sync.pending }}</span>
+        </button>
+        <button :class="row" @click="openTrash">
+          <Trash2 class="size-5 text-muted-foreground" />
+          <span class="flex-1">ถังขยะ<span class="block text-[13px] text-muted-foreground">ของที่ลบเก็บไว้ 30 วัน</span></span>
+          <span v-if="trashCount" class="text-[13px] tabular-nums text-muted-foreground">{{ trashCount }}</span>
+          <ChevronRight class="size-4 text-muted-foreground" />
         </button>
       </div>
 

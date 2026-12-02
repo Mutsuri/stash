@@ -4,7 +4,7 @@ import { formatBytes, isMoving, type StashImage } from '@/composables/useStash'
 import { MAX_ORIGINAL, storeImage, type Draft } from '@/composables/useImages'
 
 const emit = defineEmits<{ sent: [] }>()
-const { add } = useStash()
+const { add, state, roomItems } = useStash()
 const { show } = useToast()
 
 const text = ref('')
@@ -41,6 +41,15 @@ function onPaste(e: ClipboardEvent) {
   }
 }
 function onKey(e: KeyboardEvent) {
+  // ช่องว่างแล้วกดลูกศรขึ้น = แก้ข้อความล่าสุด
+  if (e.key === 'ArrowUp' && !text.value && !drafts.value.length && !e.isComposing) {
+    const last = roomItems.value.at(-1)
+    if (last) {
+      e.preventDefault()
+      state.editing = last.id
+    }
+    return
+  }
   // จอสัมผัสให้ Enter ขึ้นบรรทัดใหม่
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing || matchMedia('(pointer: coarse)').matches) return
   e.preventDefault()
