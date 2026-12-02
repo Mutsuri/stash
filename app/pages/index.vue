@@ -27,34 +27,34 @@ const settingsOpen = ref(false)
 const pinsOpen = ref(false)
 const viewing = ref<StashImage | null>(null)
 const viewSrc = ref('')
+/** รูปย่อ ทำไว้ล่วงหน้าตอนเปิดดู ปุ่มจะได้บอกขนาดได้ (null = ย่อแล้วไม่เล็กลง หรือย่อไม่ได้) */
 const small = ref<{ url: string; bytes: number } | null>(null)
 const shrinking = ref(false)
+const canShrink = computed(() => Boolean(viewing.value?.original && !isMoving(viewing.value)))
 watch(viewing, () => {
   viewSrc.value = ''
+  shrinking.value = false
   if (small.value) URL.revokeObjectURL(small.value.url)
   small.value = null
 })
-/** ย่อในเครื่องตอนกดโหลด ไฟล์ที่เก็บไว้ไม่เปลี่ยน */
-async function saveSmall() {
+/** ย่อในเครื่อง ไฟล์ที่เก็บไว้ไม่เปลี่ยน */
+watch(viewSrc, async (src) => {
   const img = viewing.value
-  if (!img || shrinking.value) return
+  if (!src || !img || !canShrink.value) return
   shrinking.value = true
   try {
-    const full = await (await fetch(viewSrc.value)).blob()
+    const full = await (await fetch(src)).blob()
     const out = await shrink(full)
-    if (viewing.value !== img) return
-    if (!small.value) small.value = { url: URL.createObjectURL(out), bytes: out.size }
-    const a = document.createElement('a')
-    a.href = small.value.url
-    a.download = out === full ? img.name : `${img.name.replace(/\.[^.]+$/, '')}-ย่อ.jpg`
-    a.click()
-    if (out === full) toast.show('รูปนี้เล็กอยู่แล้ว โหลดต้นฉบับให้แทน')
+    // เล็กลงไม่ถึง 10% ไม่ต้องมีปุ่ม
+    if (viewing.value !== img || out.size > full.size * 0.9) return
+    small.value = { url: URL.createObjectURL(out), bytes: out.size }
   } catch {
-    toast.show('ย่อรูปชนิดนี้ไม่ได้ โหลดต้นฉบับแทนนะ')
+    // ชนิดที่เบราว์เซอร์ย่อไม่ได้ ซ่อนปุ่มไป
   } finally {
-    shrinking.value = false
+    if (viewing.value === img) shrinking.value = false
   }
-}
+})
+const smallName = computed(() => `${viewing.value?.name.replace(/\.[^.]+$/, '') ?? 'รูป'}-ย่อ.jpg`)
 const filter = ref<Filter>('all')
 const feed = ref<HTMLElement>()
 const content = ref<HTMLElement>()
@@ -243,7 +243,8 @@ function onDrop(e: DragEvent) {
         <StashImg :image="viewing" full class="max-h-[75dvh] min-h-48 w-full rounded-[14px] object-contain" @ready="viewSrc = $event" />
         <div class="flex flex-wrap items-center justify-end gap-2">
           <template v-if="viewSrc">
-            <Button v-if="viewing.original && !isMoving(viewing)" variant="secondary" class="rounded-xl" :disabled="shrinking" @click="saveSmall"><LoaderCircle v-if="shrinking" class="animate-spin" /><ImageDown v-else />โหลดแบบย่อ</Button>
+            <Button v-if="canShrink && shrinking" variant="secondary" class="rounded-xl" disabled><LoaderCircle class="animate-spin" />กำลังย่อ</Button>
+            <Button v-else-if="small" as-child variant="secondary" class="rounded-xl"><a :href="small.url" :download="smallName"><ImageDown />โหลดแบบย่อ · {{ formatBytes(small.bytes) }}</a></Button>
             <Button as-child class="rounded-xl"><a :href="viewSrc" :download="viewing.name"><ImageDown />{{ viewing.original ? 'โหลดต้นฉบับ' : 'โหลดรูป' }} · {{ formatBytes(viewing.bytes) }}</a></Button>
           </template>
           <span v-else class="mr-auto text-sm text-muted-foreground">กำลังเปิดรูปเต็ม {{ formatBytes(viewing.bytes) }}</span>

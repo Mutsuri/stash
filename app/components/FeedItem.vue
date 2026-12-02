@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, Check, Clapperboard, Copy, Ellipsis, ExternalLink, FolderInput, NotebookPen, Pencil, Pin, PinOff, Trash2 } from '@lucide/vue'
+import { BookOpen, CalendarDays, Check, Clapperboard, Copy, Ellipsis, ExternalLink, FolderInput, NotebookPen, Pencil, Pin, PinOff, Trash2 } from '@lucide/vue'
 import { firstUrl, formatDay, formatTime, isMoving, splitLinks, type StashImage, type StashItem } from '@/composables/useStash'
 import Avatar from '@/components/Avatar.vue'
 import { useProfile } from '@/composables/useProfile'
@@ -8,7 +8,7 @@ import { useNotes } from '@/composables/useNotes'
 
 const props = defineProps<{ item: StashItem; first: boolean }>()
 const emit = defineEmits<{ view: [image: StashImage] }>()
-const { state, togglePin, move, remove, restore, roomName, edit } = useStash()
+const { state, togglePin, move, remove, restore, roomName, edit, setDate } = useStash()
 const { copy, show } = useToast()
 const notes = useNotes()
 const profile = useProfile()
@@ -71,6 +71,37 @@ function onEditKey(e: KeyboardEvent) {
   } else if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer: coarse)').matches) {
     e.preventDefault()
     saveEdit()
+  }
+}
+// เปลี่ยนวันที่: เลือกวันใหม่ เวลาในวันคงเดิม
+const dateOpen = ref(false)
+const dateValue = ref('')
+const pad = (n: number) => String(n).padStart(2, '0')
+const toInput = (t: number) => {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+const picked = computed(() => {
+  const m = dateValue.value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return null
+  const d = new Date(props.item.at)
+  d.setFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  return Number.isNaN(d.getTime()) ? null : d.getTime()
+})
+const pickedLabel = computed(() => picked.value === null ? '' : new Date(picked.value).toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
+function openDate() {
+  dateValue.value = toInput(props.item.at)
+  dateOpen.value = true
+}
+async function saveDate() {
+  const at = picked.value
+  if (at === null) return
+  try {
+    await setDate(props.item.id, at)
+    dateOpen.value = false
+    show(`ย้ายไป${formatDay(at)}แล้ว`)
+  } catch (err) {
+    show(err instanceof Error ? err.message : 'เปลี่ยนวันที่ไม่ได้')
   }
 }
 function drop() {
@@ -174,6 +205,7 @@ const embed = 'mt-1 flex w-full max-w-md items-center gap-3 rounded-2xl border b
             <DropdownMenuContent align="end" class="w-56">
               <DropdownMenuItem @select="togglePin(item.id)"><component :is="item.pinned ? PinOff : Pin" />{{ item.pinned ? 'เลิกปัก' : 'ปักหมุด' }}</DropdownMenuItem>
               <DropdownMenuItem @select="startEdit"><Pencil />แก้ไข</DropdownMenuItem>
+              <DropdownMenuItem @select="openDate"><CalendarDays />เปลี่ยนวันที่</DropdownMenuItem>
               <DropdownMenuItem v-if="item.text" @select="copy(item.text)"><Copy />คัดลอก</DropdownMenuItem>
               <DropdownMenuItem @select="toNote"><NotebookPen />เก็บเป็นโน๊ต</DropdownMenuItem>
               <template v-if="item.kind === 'text'"><DropdownMenuItem @select="toShelf('books')"><BookOpen />เก็บเข้าชั้นหนังสือ</DropdownMenuItem><DropdownMenuItem @select="toShelf('anime')"><Clapperboard />เก็บเข้าชั้นอนิเมะ</DropdownMenuItem></template>
@@ -193,6 +225,7 @@ const embed = 'mt-1 flex w-full max-w-md items-center gap-3 rounded-2xl border b
     <ContextMenuContent class="w-56">
       <ContextMenuItem @select="togglePin(item.id)"><component :is="item.pinned ? PinOff : Pin" />{{ item.pinned ? 'เลิกปัก' : 'ปักหมุด' }}</ContextMenuItem>
       <ContextMenuItem @select="startEdit"><Pencil />แก้ไข</ContextMenuItem>
+      <ContextMenuItem @select="openDate"><CalendarDays />เปลี่ยนวันที่</ContextMenuItem>
       <ContextMenuItem v-if="item.text" @select="copy(item.text)"><Copy />คัดลอก</ContextMenuItem>
       <ContextMenuItem @select="toNote"><NotebookPen />เก็บเป็นโน๊ต</ContextMenuItem>
       <template v-if="item.kind === 'text'"><ContextMenuItem @select="toShelf('books')"><BookOpen />เก็บเข้าชั้นหนังสือ</ContextMenuItem><ContextMenuItem @select="toShelf('anime')"><Clapperboard />เก็บเข้าชั้นอนิเมะ</ContextMenuItem></template>
@@ -206,4 +239,19 @@ const embed = 'mt-1 flex w-full max-w-md items-center gap-3 rounded-2xl border b
       <ContextMenuItem variant="destructive" @select="drop"><Trash2 />ลบ</ContextMenuItem>
     </ContextMenuContent>
   </ContextMenu>
+
+  <Dialog v-model:open="dateOpen">
+    <DialogContent class="gap-4 bg-card p-5 sm:max-w-sm">
+      <DialogTitle class="text-[17px]">เปลี่ยนวันที่</DialogTitle>
+      <DialogDescription class="text-[14px]">เวลา {{ formatTime(item.at) }} น. คงเดิม ข้อความจะย้ายไปอยู่ในวันที่เลือก</DialogDescription>
+      <form class="space-y-3" @submit.prevent="saveDate">
+        <input v-model="dateValue" type="date" required class="h-12 w-full rounded-xl border bg-secondary px-3 text-[16px] outline-none [color-scheme:light] focus-visible:border-ring dark:[color-scheme:dark]" aria-label="วันที่">
+        <p class="min-h-6 text-[15px] font-medium text-link">{{ pickedLabel }}</p>
+        <div class="flex gap-2">
+          <Button type="button" variant="secondary" class="flex-1 rounded-xl" @click="dateOpen = false">ยกเลิก</Button>
+          <Button type="submit" class="flex-1 rounded-xl" :disabled="picked === null">บันทึก</Button>
+        </div>
+      </form>
+    </DialogContent>
+  </Dialog>
 </template>

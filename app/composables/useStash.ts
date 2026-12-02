@@ -180,6 +180,19 @@ export function useStash() {
         throw err
       }
     },
+    /** ย้ายไปวันอื่น (เวลาในวันคงเดิม) */
+    async setDate(id: string, at: number) {
+      const x = find(id)
+      if (!x || x.at === at) return
+      const before = x.at
+      x.at = at
+      try {
+        await save(x)
+      } catch (err) {
+        x.at = before
+        throw err
+      }
+    },
     async togglePin(id: string) {
       const x = find(id)
       if (!x) return
